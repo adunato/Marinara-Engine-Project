@@ -4,3 +4,15 @@ node_modules/
 test-results/
 local-tools-overlay.tar
 *.log
+
+# Local secrets and orchestration/runtime state
+.env
+.kangentic/logs/
+.kangentic/sessions/
+.kangentic/worktrees/
+explorer-debug.jsonl
+
+# Local checkout/update artifacts
+.marinara-engine-update-backups/
+staging/
+%SystemDrive%/

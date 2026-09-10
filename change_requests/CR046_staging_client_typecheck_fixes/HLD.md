@@ -2,7 +2,7 @@
 
 ## Status
 
-Intake. Application implementation is authorized by the user's direct request;
+Planning. Application implementation is authorized by the user's direct request;
 the later implementation, review, and validation stages remain to be completed.
 
 ## Goal
@@ -27,11 +27,15 @@ preserve the existing runtime behavior of the affected chat and layout UI.
 
 ## Proposed solution
 
-1. Correct the `ChatModeIcon` prop contract so its existing Lucide-compatible
-   presentation props, including `className`, are accepted by callers.
-2. Add the narrow, semantically correct DOM event or element parameter types to
-   the affected callbacks in `EncounterModal`, `QuickReplyMenu`, `ChatSidebar`,
-   and `ConnectionsPanel`.
+1. Correct `ChatModeIconProps` in `packages/client/src/components/chat/ChatModeIcon.tsx`
+   so its existing Lucide-compatible presentation props, including `className`,
+   are accepted by callers in `ChatSettingsDrawer`, `HomeBrowserHub`, and
+   `RecentChats`.
+2. Add the narrow, semantically correct React DOM event or element parameter
+   types to the affected callbacks: `ChangeEvent<HTMLSelectElement>` in
+   `EncounterModal`, the `ref` element type and document event types in
+   `QuickReplyMenu`, and drag/pointer event types in `ChatSidebar` and
+   `ConnectionsPanel`.
 3. Keep the fixes limited to type contracts and annotations; do not weaken
    strict TypeScript settings, suppress diagnostics, or change UI behavior.
 4. Verify the complete client build and focused diff before staging integration.
@@ -58,6 +62,9 @@ not introduce these diagnostics.
 - Run the repository's proportional baseline check (`pnpm check`) if the
   focused build exposes no remaining issue.
 - Inspect `git diff --check` and confirm no unrelated application files changed.
+- No database, release metadata, dependency, API, or persistence changes are
+  expected. Focused Playwright E2E coverage is not applicable because runtime
+  behavior is unchanged; revisit only if the user requests it.
 
 ## Completion criteria
 

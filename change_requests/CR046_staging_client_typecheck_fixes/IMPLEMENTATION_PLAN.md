@@ -2,7 +2,7 @@
 
 ## Status
 
-Intake. This plan scopes the later application work and does not create an
+Planning. This plan scopes the later application work and does not create an
 application worktree or modify the nested `staging` checkout.
 
 ## Prerequisites
@@ -18,14 +18,19 @@ application worktree or modify the nested `staging` checkout.
 ## Atomic tasks
 
 1. Create/adopt the isolated CR046 worktree from the staging base.
-2. Inspect `ChatModeIcon` and its call sites; repair the shared icon prop
-   contract so valid Lucide props such as `className` remain supported.
-3. Type the unannotated callback parameters in `EncounterModal` using the
-   actual event target/control contract.
-4. Type the unannotated element and event callback parameters in
-   `QuickReplyMenu` using the actual DOM APIs those callbacks consume.
-5. Type the unannotated event callback parameters in `ChatSidebar` and
-   `ConnectionsPanel` without changing their event handling behavior.
+2. Update `ChatModeIconProps` in `packages/client/src/components/chat/ChatModeIcon.tsx`
+   to preserve the `LucideProps` contract while adding the required `mode` prop;
+   verify all existing icon call sites remain valid.
+3. Annotate the two select `onChange` callbacks in
+   `packages/client/src/components/chat/EncounterModal.tsx` with the actual
+   `HTMLSelectElement` change event type.
+4. Annotate the document pointer/keyboard handlers and button `ref` callback in
+   `packages/client/src/components/chat/QuickReplyMenu.tsx` with the DOM types
+   required by their APIs.
+5. Annotate the drag, pointer, and related callbacks in
+   `packages/client/src/components/layout/ChatSidebar.tsx` and
+   `packages/client/src/components/panels/ConnectionsPanel.tsx` without
+   changing event handling behavior.
 6. Run the focused client build and inspect the diagnostics; run `pnpm check`
    when the focused build is clean or when required to validate cross-package
    effects.
@@ -41,8 +46,7 @@ application worktree or modify the nested `staging` checkout.
 - `packages/client/src/components/chat/QuickReplyMenu.tsx`
 - `packages/client/src/components/layout/ChatSidebar.tsx`
 - `packages/client/src/components/panels/ConnectionsPanel.tsx`
-- the client definition of `ChatModeIcon` and its shared prop type, wherever
-  confirmed in the isolated staging worktree
+- `packages/client/src/components/chat/ChatModeIcon.tsx`
 
 ## Verification
 
@@ -53,6 +57,8 @@ application worktree or modify the nested `staging` checkout.
 - Run `git diff --check` and inspect changed-file scope.
 - Record any repository-wide unrelated baseline failure separately rather than
   weakening the TypeScript configuration.
+- E2E is not planned: these are compile-time contract/annotation repairs with
+  no intended behavior change. Add focused E2E only on explicit user request.
 
 ## Rollback
 
