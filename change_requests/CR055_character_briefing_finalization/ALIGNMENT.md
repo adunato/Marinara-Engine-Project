@@ -1,11 +1,12 @@
-# CR055 alignment contract
+# CR055 folded alignment record
 
 ## Canonical unit
 
-- Candidate commit: `6bd775f51baefc5f8cceee008e3093e29c0b01f0`.
+- Candidate commit: `d5c2a050ede0b4f4220674d4c5db3ecc642d8a1b` (folded into
+  CR054; not a separate replay unit).
 - Source commit: `899d61a512eff54643481daf6a986d6735005664`.
 - Baseline: `1a299369ac7025028c3ce1b80cc59f47b7b0691b`.
-- Dependencies: CR044, CR052, and CR054.
+- Owner/dependency: CR054, after CR044, CR052, and CR053.
 
 ## Replay invariants
 
@@ -25,6 +26,6 @@ briefing regressions.
 
 ## Coupling / uncertainty
 
-Tracker state says standalone while the implementation is integrated into the
-fork. This conflict is recorded, not resolved here; correct it only during an
-authorized replacement/update.
+The CR055 directory is retained for design and regression evidence, while its
+implementation is deliberately folded into CR054's canonical commit. The
+tracker lifecycle row remains untouched by this documentation-only amendment.
