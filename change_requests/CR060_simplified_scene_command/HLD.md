@@ -1,126 +1,126 @@
 # CR060 - Simplified `/scene` Command
 
-_Status: Draft; awaiting approval._
+_Status: Approved; ready for implementation._
 
 ## 1. Problem
 
 The current `/scene [description]` flow (also exposed through the `/rp` alias)
-opens the preferences modal, calls the scene planner, and then calls Scene
-creation. Creation currently writes generated metadata together with a
-participation guide and assistant-opening messages. Some workflows need the
-same Scene infrastructure and lifecycle without supplying scenario
-information or initial messages. Empty roleplay-chat persistence is already
-supported, so the command should create that empty Scene state without
-inventing replacement content.
+opens the preferences modal, calls the LLM planner, and then calls Scene
+creation. Creation currently writes generated scenario metadata together with
+a participation-guide narrator message and an assistant-opening message. The
+approved command should create the same kind of Scene without any generated
+scenario/premise/setup/context metadata or initial messages.
 
 ## 2. Goals
 
-- Simplify `/scene` so it can create a Scene without scenario information.
-- Create the Scene without initial messages.
-- Preserve the current Scene creation infrastructure, including authorization,
-  persistence, relationships, defaults, and lifecycle behavior.
-- Preserve existing command behavior for callers that still provide the
-  supported inputs unless an approved compatibility decision changes it.
-- Keep the change scoped to command handling and the smallest required
-  creation-contract adjustments; do not redesign Scene infrastructure.
+- Make `/scene` and `/rp` argument-free commands.
+- Bypass the preferences modal and LLM planner for these commands.
+- Create a Scene through the existing direct creation infrastructure with zero
+  messages and no generated scenario, premise, setup, or context metadata.
+- Preserve authorization, participant/persona/connection copying, lorebook
+  inheritance, Scene linkage, active-Scene behavior, and existing server/default
+  system-prompt behavior without generated prompt content.
+- Reject supplied command arguments using the existing command usage/error
+  convention and do not create a Scene for those invocations.
+- Preserve other Scene planning/creation flows and unrelated commands.
 
 ## 3. Scope and non-goals
 
 ### In scope
 
-- The `/scene` command's accepted input and mapping into the existing Scene
-  creation flow.
-- The Scene creation request/validation boundary needed to represent no
-  scenario and no initial messages.
-- Focused coverage proving the resulting Scene is created through the normal
-  infrastructure and starts without those content sections.
+- Client slash-command dispatch and its Scene creation/generation helper.
+- The Scene-create request/shared types and server route normalization only as
+  needed for the direct no-content request.
+- Focused command and integration/regression coverage for direct creation,
+  rejected arguments, and preserved Scene infrastructure.
+- User-facing documentation updates required by the implementation workflow.
 
 ### Out of scope
 
-- Changes to Scene editing, generation, message sending, or post-creation
-  population flows.
-- Changes to authorization, persistence architecture, Scene relationships,
-  provider behavior, or unrelated commands.
-- Removing support for existing `/scene` inputs without an explicit approval
-  decision.
+- Changes to the preferences modal, LLM planner, or other flows when they are
+  used outside the argument-free `/scene` and `/rp` command path.
+- Changes to Scene editing, later generation, message sending, authorization
+  policy, persistence architecture, provider behavior, or unrelated commands.
+- Generated prompt content, scenario/premise/setup/context metadata, guide
+  narrator messages, or assistant-opening messages for successful simplified
+  command invocations.
 
-## 4. Proposed solution
+## 4. Approved solution
 
-Inspect the current `/scene` command contract and its existing Scene creation
-service before selecting implementation files. Add the smallest compatible
-command path that invokes the existing creation lifecycle while leaving the
-scenario field and initial-message collection absent or empty according to an
-approved representation. The command must continue to use the existing
-authorization and persistence boundaries, and creation must remain atomic with
-the same defaults and relationships as today. Planning must decide whether to
-bypass the planner/preferences modal or retain that flow while discarding its
-content output.
+When the slash-command dispatcher receives `/scene` or `/rp` with no
+arguments, it should invoke the existing Scene creation lifecycle directly.
+The command must not open the preferences modal or call the LLM planner. The
+direct request should use the existing authorization and creation boundaries,
+including participant/persona/connection copying, lorebook inheritance,
+linkage, active-Scene behavior, and normal persistence/default handling.
 
-The implementation must establish whether the simplified command is a new
-input form, a no-content form of the existing syntax, or a replacement for
-required arguments. Existing callers and any API/UI consumers must be checked
-before changing the input contract. Exact empty representation (null versus
-omitted versus an empty value) and command-input compatibility are planning
-prerequisites, not assumptions of this HLD.
+The successful direct request creates zero messages. It stores no generated
+scenario, premise, setup, or context metadata. The existing server/default
+system prompt behavior remains available, but no generated prompt content is
+introduced by this command.
+
+If `/scene` or `/rp` is supplied an argument, the dispatcher must use the
+existing command usage/error convention and must not open the modal, call the
+planner, or create a Scene. Existing planner-backed or other Scene creation
+flows remain unchanged. The implementation should adapt shared request types
+or server route normalization only where the current direct request contract
+requires it; it must not redesign Scene creation.
 
 ## 5. Invariants and acceptance expectations
 
-- A successful simplified `/scene` invocation creates a normal Scene through
-  the existing authorization, persistence, defaults, and relationship flow.
-- The created Scene contains no scenario information and no initial messages,
-  using the approved empty representation.
-- No synthetic placeholder scenario or initial message is generated.
-- Existing supported `/scene` behavior remains unchanged unless explicitly
-  amended during planning.
-- Invalid input and authorization failures retain current error handling.
-- Scene creation remains atomic; a failed creation does not leave partial
-  records.
+- `/scene` with no arguments creates one normal Scene through the existing
+  authorized lifecycle.
+- `/rp` with no arguments has the same direct-creation behavior.
+- Neither successful command opens the preferences modal or invokes the LLM
+  planner.
+- Successful simplified creation produces zero messages: no guide narrator and
+  no assistant opener.
+- Successful simplified creation stores no generated scenario, premise, setup,
+  or context metadata.
+- Participant/persona/connection copying, lorebook inheritance, Scene linkage,
+  active-Scene behavior, persistence, and default system-prompt behavior stay
+  intact.
+- `/scene <argument>` and `/rp <argument>` follow the existing usage/error
+  convention and create no Scene.
+- Other Scene planning/creation flows preserve their existing behavior.
+- Authorization failures and other creation failures retain current handling
+  and do not leave partial records.
 
 ## 6. Risks and mitigations
 
-- **Contract ambiguity:** changing required inputs without understanding
-  existing callers could break integrations. Inventory command consumers and
-  approve the compatibility form before implementation.
-- **Incorrect empty state:** null, omitted, and empty values may have different
-  persistence or runtime meanings. Confirm the current schema/service
-  contracts and add assertions for the chosen representation.
-- **Lifecycle bypass:** a new command shortcut could skip authorization,
-  defaults, or relationships. Route the simplified form through the existing
-  Scene creation boundary and test persisted results.
-- **Accidental content creation:** defaults or command parsing could synthesize
-  scenario/messages. Add focused regressions that inspect the created Scene's
-  content collections and fields.
+- **Command-path regression:** bypassing the modal/planner could accidentally
+  skip creation setup. Exercise the existing authorization, copying,
+  inheritance, linkage, active-state, and persistence assertions in focused
+  integration coverage.
+- **Unexpected generated content:** shared defaults or server normalization
+  could recreate metadata or messages. Assert persisted metadata and message
+  counts, while separately asserting retained default system-prompt behavior.
+- **Argument compatibility:** callers may still send descriptions. Use the
+  established usage/error response and assert that argument-bearing commands
+  have no creation side effect.
+- **Flow contamination:** changing shared creation code could affect planner-
+  backed flows. Keep the direct request path explicit and regression-test an
+  existing planner-backed flow where practical.
 
-## 7. Planning approval gates
+## 7. Validation
 
-Before implementation approval, resolve:
+- Focused client slash-command regression proving argument-free `/scene` and
+  `/rp` dispatch directly and argument-bearing forms use the existing error
+  convention without creation.
+- Focused server/integration regression proving authorization, participant/
+  persona/connection copying, lorebook inheritance, linkage, active-Scene
+  behavior, persistence, zero messages, and absence of generated metadata.
+- Regression proving the existing server/default system prompt behavior remains
+  available without generated prompt content.
+- Regression for unauthorized/failing creation and preservation of another
+  Scene planning/creation flow.
+- Run the focused integration/regression checks and `pnpm check`, followed by
+  `git diff --check`.
+- After implementation, discuss with the user whether focused Playwright E2E
+  validation is wanted for the user-facing slash-command behavior.
 
-1. Whether the simplified form retains `/scene <description>` (and the `/rp`
-   alias), becomes argument-free, or supports both forms.
-2. Whether the preferences modal/planner is bypassed, retained and ignored, or
-   adapted for the simplified flow.
-3. Whether “no scenario information” means only omitting `sceneScenario` or
-   omitting all generated scene metadata, including the participation guide.
-4. The exact empty representation for scenario information and initial
-   messages (omitted, `null`, empty collection, or another existing contract).
-5. Whether existing non-command Scene creation consumers require any request
-   type or validation changes.
+## 8. Rollback
 
-## 8. Validation
-
-- Focused command/service regression for a simplified `/scene` creation.
-- Persisted-result assertions covering authorization, normal Scene defaults and
-  relationships, absent/empty scenario information, and zero initial messages.
-- Compatibility regression for the approved existing input form(s), plus
-  invalid-input and unauthorized-request behavior.
-- Atomicity check confirming failed creation leaves no partial Scene records.
-- Changed-surface typecheck/lint or the repository's proportionate baseline
-  check, and `git diff --check`.
-- If command behavior is user-facing through the UI, decide during planning
-  whether focused Playwright coverage is warranted.
-
-## 9. Rollback
-
-Revert the focused CR060 application commit(s). No existing Scene records,
-scenario data, or messages should be deleted or rewritten as part of rollback;
-the change should be safe to disable at the command/creation-contract layer.
+Revert the focused CR060 application commit(s) and remove the temporary
+application worktree after successful validation. Do not delete or rewrite
+existing Scenes, messages, metadata, or user-owned data as part of rollback.
