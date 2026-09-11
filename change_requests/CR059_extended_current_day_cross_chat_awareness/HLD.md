@@ -1,6 +1,18 @@
 # CR059 - Extended Current-Day Cross-Chat Awareness
 
-_Status: Draft; awaiting approval._
+_Status: Approved for implementation._
+
+The user's direct implementation instruction approves this HLD and resolves
+the former product gates as follows: automatic full-current-local-day
+discovery is Conversation-only and shared-character scoped; Roleplay and
+Scene inclusion is explicit; explicit sources may be Conversations,
+Roleplays, or Games; the payload is messages-only; full messages are retained
+where context permits with deterministic whole-message/source degradation and
+surfaced diagnostics or warnings when the available context is exceeded; and
+the first UI has no source-reorder control. The current maintained branch does
+not contain the historical profile infrastructure, so implementation uses its
+actual ownership/access boundary and records profile isolation as future
+hardening rather than a blocker.
 
 ## 1. Problem
 
@@ -64,11 +76,12 @@ prompt context.
   references, not implicit dependencies.
 - Changes to Connected Chat navigation, OOC notes, influences, or direct
   messages.
-- A new user-facing token-budget or source-priority system unless required by
-  an approved overflow decision.
-- Broadening source types beyond the approved compatibility policy. Whether a
-  Roleplay/Scene picker may select compatible non-Conversation chats remains an
-  approval gate.
+- A new user-facing token-budget or source-priority system. Overflow handling
+  is deterministic and whole-message/source based; it may surface diagnostics
+  or warnings, but does not add a user-managed priority system.
+- Automatic discovery of Roleplay or Scene chats. Explicit Roleplay/Scene
+  sources may be Conversations, Roleplays, or Games, subject to the shared
+  ownership/access and compatibility checks.
 
 ## 4. Historical continuity
 
@@ -87,9 +100,10 @@ prompt context.
   Daily Memory Awareness:** intentionally not restored by this CR. Their
   summary and Daily Memory sections require a separate follow-up decision.
 - **CR038 - User Profile Session Segregation:** relevant privacy precedent, but
-  current profile infrastructure is not assumed to exist. Same-profile
-  isolation is a required prerequisite or an explicit architecture approval
-  gate before implementation can ship.
+  the current maintained branch does not contain that profile infrastructure.
+  CR059 therefore uses the actual existing ownership/access boundary;
+  restoring profile isolation is future hardening and is not an implementation
+  prerequisite.
 
 These historical CRs remain archived records. CR059 consolidates and
 supersedes only the overlapping future behavior described above; it does not
@@ -174,8 +188,8 @@ silently presented as un-attributed free text.
 
 For a normal Conversation generation, discover every other enabled/eligible
 Conversation that shares at least one active character with the target. Apply
-the approved privacy boundary, ownership/access checks, and current-chat
-exclusion before passing sources to the compiler. The resulting block contains
+the existing ownership/access boundary and current-chat exclusion before
+passing sources to the compiler. The resulting block contains
 the complete visible current logical-day messages for each accepted source.
 
 ### Roleplay and Scene modes
@@ -207,21 +221,23 @@ workflow is:
 The first version supports up to 50 deduplicated sources and has no priority
 or reorder control. Explicit Roleplay/Scene sources are compiled in selection
 creation order. Automatic Conversation sources use a stable source-ID order
-with last-activity as the implementation tie-break policy to be finalized
-during implementation; that policy must be deterministic across equivalent
-requests.
+with last-activity as the implementation tie-break policy; that policy must be
+deterministic across equivalent requests.
 
 The picker and API must make these states explicit and actionable: self-source,
-duplicate, inaccessible, deleted/missing, incompatible mode, and cross-profile
-source are rejected or shown as unavailable and never persisted. A source with
+duplicate, inaccessible, deleted/missing, and incompatible mode sources are
+rejected or shown as unavailable and never persisted. A source with
 too many current-day messages is marked with an overflow warning before save
-when preflight data is available; generation follows the separately approved
-overflow policy and must not silently discard content. These states are
+when preflight data is available. At generation time, retain complete messages
+where the provider/model context allows; when it does not, degrade
+deterministically at whole-message and whole-source boundaries and surface
+diagnostics/warnings through the available status path. The implementation must
+never silently drop arbitrary message fragments. These states are
 validation/status behavior, not additional context payloads.
 
 At normal generation time, resolve the selected sources, validate ownership,
-access, compatibility, target/source mode rules, current-chat exclusion, and
-profile/privacy requirements, then compile their complete current logical-day
+access, compatibility, target/source mode rules, and current-chat exclusion,
+then compile their complete current logical-day
 messages. Scene generation receives this explicit source block while retaining
 existing Scene exclusions for connected Conversation context, OOC notes, and
 influences.
@@ -278,37 +294,40 @@ be a separate scope amendment with dedicated tests.
 - Normal generation, regeneration, and other alternate-response paths retain
   their existing behavior outside the approved normal-generation insertion.
 
-## 7. Approval gates and unresolved product decisions
+## 7. Approved implementation decisions
 
-The following decisions are required before implementation is approved:
+The following decisions are part of the approved implementation baseline:
 
-1. **Privacy boundary:** because current profile infrastructure is absent from
-   the maintained branch, approve either (a) implementing/landing the required
-   same-profile isolation prerequisite first, or (b) an explicit interim
-   privacy architecture and its accepted limitations. The implementation must
-   not assume profiles already exist.
-2. **Overflow:** define what happens when a complete current-day source set
-   exceeds the provider/model context capacity. Options include deterministic
-   truncation with a visible policy, preflight rejection with a user-facing
-   explanation, or an approved bounded summarization step. The default
-   messages-only design must not silently drop content.
-3. **Source compatibility:** decide whether Roleplay/Scene custom pickers may
-   include compatible Roleplay/Game chats or are limited to Conversation
-   sources. The server validation and UI must implement the approved rule
-   consistently.
-4. **Future memory sections:** decide in a separate follow-up whether
-   summaries, CR017 auto-summary key details, CR028 Daily Memory payloads, or
-   other persisted context should later accompany the transcript. They are
-   excluded until explicitly approved.
+1. **Privacy boundary:** the maintained branch has no historical profile
+   infrastructure. Enforce the actual existing ownership/access boundary and
+   target exclusion in this CR. Profile-aware segregation is future hardening,
+   not a prerequisite or a reason to block implementation.
+2. **Overflow:** retain complete current-day messages wherever the available
+   provider/model context permits. If the resolved context exceeds capacity,
+   degrade deterministically at whole-message and whole-source boundaries,
+   preserving source ordering and emitting diagnostics/warnings when the
+   existing status path can surface them. Never silently truncate arbitrary
+   message text and do not summarize it in this messages-only CR.
+3. **Source compatibility:** explicit Roleplay/Scene pickers support
+   compatible Conversation, Roleplay, and Game chats. Automatic discovery
+   remains limited to shared-character Conversation peers.
+4. **Ordering:** explicit sources retain selection creation order. Version one
+   provides no user-facing priority or reorder control. Automatic source
+   ordering is stable and deterministic.
+5. **Future memory sections:** summaries, CR017 auto-summary key details,
+   CR028 Daily Memory payloads, and other persisted memory sections remain
+   excluded; adding them requires a separate follow-up decision.
 
 ## 8. Risks and mitigations
 
-- **Privacy leakage:** enforce ownership/access, the approved profile boundary,
-  source eligibility, and target exclusion in the server compiler rather than
-  trusting picker input. Add cross-user and cross-profile regression cases.
+- **Privacy leakage:** enforce the existing ownership/access boundary, source
+  eligibility, and target exclusion in the server compiler rather than
+  trusting picker input. Add cross-user regression cases; profile-aware
+  segregation remains future hardening because the infrastructure is absent.
 - **Context overflow and cost:** full-day transcripts can be large and may
-  multiply across active characters. Resolve the overflow policy before code
-  approval, expose deterministic behavior, and record prompt-size evidence.
+  multiply across active characters. Preserve complete content where
+  possible, degrade only at deterministic whole-message/source boundaries,
+  expose diagnostics/warnings, and record prompt-size evidence.
 - **Timezone, DST, and rollover errors:** calculate each source window from
   source-local configuration and test rollover boundaries, DST transitions,
   and sources with different settings.
@@ -331,7 +350,8 @@ The following decisions are required before implementation is approved:
   behavior.
 - Boundary tests for per-source timezone/rollover settings, DST/rollover
   transitions, multi-character Conversation discovery, and the approved
-  privacy/profile rule.
+  ownership/access rule. Profile-specific tests are future hardening, not a
+  CR059 acceptance dependency.
 - Roleplay and Scene generation regressions proving only explicit sources are
   included and existing Scene connected-context/OOC/influence exclusions stay
   intact.

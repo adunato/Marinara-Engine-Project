@@ -1,11 +1,15 @@
 # CR059 Implementation Plan - Extended Current-Day Cross-Chat Awareness
 
-_Status: Draft; awaiting HLD approval._
+_Status: Approved for implementation._
 
 ## 1. Prerequisites
 
-- Obtain approval for the CR059 HLD, including the privacy/profile,
-  overflow, source-compatibility, and future-memory approval gates.
+- The CR059 HLD is approved by the user's direct implementation instruction.
+  Use the resolved baseline: Conversation-only automatic discovery; explicit
+  Conversation/Roleplay/Game sources for Roleplay and Scene; messages-only
+  payload; deterministic whole-message/source overflow degradation with
+  diagnostics/warnings; actual current ownership/access boundaries; and no
+  source-reorder UI in version one.
 - Base the application branch on the maintained nested `main` and use the
   dedicated branch `change/CR059-extended-current-day-cross-chat-awareness`.
 - Create the required temporary nested application worktree before editing
@@ -26,10 +30,12 @@ _Status: Draft; awaiting HLD approval._
    Roleplay/Scene source handling, generation insertion points, source-mode
    compatibility, and any existing directional relation. Record deviations
    from the historical CR010/014/036 contracts before selecting file changes.
-2. **Privacy and overflow gate implementation design.** Apply the approved
-   same-profile/access boundary and approved context-overflow behavior. If the
-   profile prerequisite is chosen, land or depend on it explicitly rather than
-   inferring profile isolation from absent infrastructure.
+2. **Privacy and overflow implementation design.** Apply the existing
+   ownership/access boundary because profile infrastructure is absent from the
+   maintained branch. Retain complete messages where context permits; when
+   capacity is exceeded, degrade deterministically at whole-message/source
+   boundaries and surface diagnostics/warnings without summarizing or silently
+   dropping arbitrary fragments. Record profile isolation as future hardening.
 3. **Shared source compiler.** Implement/adapt one server-side compiler for
    source descriptors, source-local logical-day windows, visible-message
    filtering, sanitization, speaker/source attribution, deterministic
@@ -56,8 +62,9 @@ _Status: Draft; awaiting HLD approval._
 6. **Directional source relation.** Add or restore the target-to-source
    persistence contract only if current inspection confirms it is absent or
    insufficient. Validate target ownership/access, source existence, approved
-   mode compatibility, duplicate/self references, cross-profile boundaries,
-   50-source capacity, and replacement semantics. Store directional links only;
+   mode compatibility, duplicate/self references, the existing ownership/access
+   boundary, 50-source capacity, and replacement semantics. Store directional
+   links only;
    never copy or mutate source-chat messages.
 7. **Source APIs.** Add or adapt authorized list/replace endpoints and shared
    request/response types. List responses should expose mode, participants,
@@ -66,11 +73,12 @@ _Status: Draft; awaiting HLD approval._
    not mutate source chats or expose inaccessible records.
 8. **Roleplay/Scene picker.** Add or adapt the Source Chats wizard step and
    post-creation settings section. Implement search, All/Conversations/
-   Roleplays/Games filtering subject to the approved compatibility policy,
+   Roleplays/Games filtering under the approved compatible-mode policy,
    selected-source chips/list with remove actions, mode/participant badges,
    current-day counts, timezone/day preview, empty-day state, 50-source cap,
    overflow warning, and clear self/duplicate/inaccessible/deleted/
-   incompatible/cross-profile states. Do not add priority or reorder controls.
+   incompatible states. Do not add priority or reorder controls; explicit
+   sources retain selection creation order.
 9. **Roleplay/Scene generation.** Inject the compiled current-day source block
    only for normal generation. Preserve Scene exclusions for connected
    Conversation context, OOC notes, and influences, and keep regeneration/
@@ -83,8 +91,9 @@ _Status: Draft; awaiting HLD approval._
    50-source capacity, source status/preview states, and
    normal-versus-regeneration boundaries.
 11. **Client/API validation.** Add picker and settings coverage for authorized
-   list/replace operations, search/filtering, selected-source removal, mode
-   compatibility, current-day status/preview data, overflow warnings, and
+   list/replace operations, search/filtering, selected-source removal,
+   Conversation/Roleplay/Game mode compatibility, current-day status/preview
+   data, overflow warnings, and
    stale/deleted source handling. Add focused Playwright coverage only if
    agreed.
 12. **Repository validation and handoff.** Run schema verification if needed,
@@ -156,7 +165,6 @@ messages, chats, summaries, memories, or user-owned data.
 
 ## 6. Handoff and approval state
 
-This plan is not implementation authorization while the HLD approval gates
-remain unresolved. After approval, implementation, independent review,
-validation, local integration, and tracker updates remain to be completed on
-the dedicated CR059 application branch.
+The HLD and implementation baseline are approved. Implementation, independent
+review, validation, local integration, and tracker updates remain to be
+completed on the dedicated CR059 application branch.
