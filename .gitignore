@@ -15,4 +15,5 @@ explorer-debug.jsonl
 # Local checkout/update artifacts
 .marinara-engine-update-backups/
 staging/
+prompts/
 %SystemDrive%/
