@@ -34,38 +34,63 @@ _Status: Draft; awaiting HLD approval._
    source descriptors, source-local logical-day windows, visible-message
    filtering, sanitization, speaker/source attribution, deterministic
    ordering, untrusted-reference framing, target exclusion, de-duplication,
-   and empty/invalid-source no-op behavior.
-4. **Conversation discovery.** Resolve all eligible peer Conversation sources
+   and empty/invalid-source no-op behavior. Define the source descriptor and
+   compile a messages-only payload with source-local date/timezone/rollover
+   metadata. Automatic Conversation sources must have a stable source-ID /
+   last-activity ordering policy; explicit Roleplay/Scene sources must retain
+   selection-creation order and the 50-source cap.
+4. **Prompt wrapping and compatibility.** Preserve the current XML
+   `<awareness>`/`<conversation>` compatibility shape for automatic
+   Conversation awareness, while adding the proposed source provenance,
+   `<source_day>`, and `<current_day_messages>` fields. Add the proposed
+   `<roleplay_context_sources>`/`<source_chat mode=... source="explicit">`
+   representation for explicit sources. Render equivalent labelled blocks for
+   the active Markdown/plain-text wrap formats, and frame every source as
+   untrusted read-only historical material. Add fictional fixture examples
+   and assert that hidden or unsanitized content cannot enter the output.
+5. **Conversation discovery.** Resolve all eligible peer Conversation sources
    sharing an active character, preserve the existing awareness enablement
    boundary, apply privacy/access checks, exclude the target, and pass the
    result through the shared compiler. Do not add automatic Roleplay/Scene
    discovery.
-5. **Directional source relation.** Add or restore the target-to-source
+6. **Directional source relation.** Add or restore the target-to-source
    persistence contract only if current inspection confirms it is absent or
    insufficient. Validate target ownership/access, source existence, approved
-   mode compatibility, duplicate/self references, and replacement semantics.
-6. **Source APIs.** Add or adapt authorized list/replace endpoints and shared
-   request/response types. Reads and writes must not mutate source chats or
-   expose inaccessible records.
-7. **Roleplay/Scene picker.** Add or adapt setup and post-creation settings UI
-   for explicit source selection, using the approved source compatibility
-   policy and clear handling for unavailable or rejected sources.
-8. **Roleplay/Scene generation.** Inject the compiled current-day source block
+   mode compatibility, duplicate/self references, cross-profile boundaries,
+   50-source capacity, and replacement semantics. Store directional links only;
+   never copy or mutate source-chat messages.
+7. **Source APIs.** Add or adapt authorized list/replace endpoints and shared
+   request/response types. List responses should expose mode, participants,
+   visible current-day message count, source timezone, rollover hour, logical
+   date, and status/validation reasons where available. Reads and writes must
+   not mutate source chats or expose inaccessible records.
+8. **Roleplay/Scene picker.** Add or adapt the Source Chats wizard step and
+   post-creation settings section. Implement search, All/Conversations/
+   Roleplays/Games filtering subject to the approved compatibility policy,
+   selected-source chips/list with remove actions, mode/participant badges,
+   current-day counts, timezone/day preview, empty-day state, 50-source cap,
+   overflow warning, and clear self/duplicate/inaccessible/deleted/
+   incompatible/cross-profile states. Do not add priority or reorder controls.
+9. **Roleplay/Scene generation.** Inject the compiled current-day source block
    only for normal generation. Preserve Scene exclusions for connected
    Conversation context, OOC notes, and influences, and keep regeneration/
    swipe behavior unchanged unless explicitly amended.
-9. **Focused regressions.** Cover automatic Conversation selection, explicit
+10. **Focused regressions.** Cover automatic Conversation selection, explicit
    Roleplay/Scene selection, logical-day boundaries, source-local timezone and
    rollover/DST cases, hidden content, sanitization, attribution, ordering,
    privacy/access, invalid/deleted/duplicate/self sources, overflow behavior,
-   empty-source no-op, and normal-versus-regeneration boundaries.
-10. **Client/API validation.** Add picker and settings coverage for authorized
-    list/replace operations, mode compatibility, and stale/deleted source
-    handling. Add focused Playwright coverage only if agreed.
-11. **Repository validation and handoff.** Run schema verification if needed,
-    focused regressions, changed-surface typecheck/lint, `pnpm check`, the
-    primary-checkout build after integration when manual validation is needed,
-    and `git diff --check`. Complete independent review, validation, tracker
+   empty-source no-op, prompt-wrap compatibility, untrusted-source framing,
+   50-source capacity, source status/preview states, and
+   normal-versus-regeneration boundaries.
+11. **Client/API validation.** Add picker and settings coverage for authorized
+   list/replace operations, search/filtering, selected-source removal, mode
+   compatibility, current-day status/preview data, overflow warnings, and
+   stale/deleted source handling. Add focused Playwright coverage only if
+   agreed.
+12. **Repository validation and handoff.** Run schema verification if needed,
+   focused regressions, changed-surface typecheck/lint, `pnpm check`, the
+   primary-checkout build after integration when manual validation is needed,
+   and `git diff --check`. Complete independent review, validation, tracker
     updates, commit, and worktree cleanup according to the staged workflow.
 
 ## 3. Expected affected module categories
@@ -75,6 +100,9 @@ branch. Expected surfaces are:
 
 - Server Conversation awareness and shared generation-context/compiler
   services.
+- Prompt wrapping/serialization helpers for XML, Markdown, and plain-text
+  awareness/source blocks, including the proposed source provenance tags and
+  untrusted-reference framing.
 - Server generation routes and normal-generation versus regeneration routing
   for Conversation, Roleplay, and Scene.
 - Shared chat/source types, request schemas, and source-compatibility
@@ -83,7 +111,7 @@ branch. Expected surfaces are:
   relation, only if absent or incomplete.
 - Authorized chat/source list and replace API routes.
 - Client chat hooks, Roleplay/Scene setup flow, and post-creation Chat Settings
-  source picker.
+  Source Chats picker, including source status/preview rendering.
 - Focused server/shared/client regression scripts and optional CR059 E2E
   specs under the repository's change-request test conventions.
 - Relevant user-facing source-context documentation and changelog entry if
