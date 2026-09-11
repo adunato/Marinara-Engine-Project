@@ -2,9 +2,11 @@
 
 ## Canonical unit
 
-- Candidate commit: `8a86032b3`.
+- Canonical commits: `8a86032b3` (feature) followed by `a4ae30e18`
+  (replay/source-context fix).
 - Source commits: `6aab3ccc0` (feature) and `3d43fa89e` (atomic overflow
-  diagnostic fix), folded into one canonical application commit.
+  diagnostic fix), folded into `8a86032b3`; `a4ae30e18` is the later
+  standalone replay fix.
 - Original baseline: `7b016a0fa` (`main` before the CR059 implementation).
 - Replay baseline: maintained fork `main` at `61bfe36fc`; the candidate is
   rebased directly on that baseline.
@@ -28,6 +30,9 @@
 - Full messages are retained where context allows. Overflow degrades only at
   deterministic whole-message/source boundaries and reports diagnostics;
   arbitrary fragments are never silently emitted.
+- Explicit source context is retained on replay/impersonation generation
+  paths; automatic Conversation awareness remains skipped on those paths.
+- Phoenix diagnostics remain fail-safe and must not expose source content.
 - Source relations and picker APIs enforce the existing ownership/access
   boundary, reject self/duplicate/incompatible links, cap explicit sources at
   50, and preserve selection order. The first UI has no reorder control.
@@ -37,11 +42,13 @@
 Replay touches the shared current-day context compiler and Conversation
 awareness service, normal generation assembly and context-fit diagnostics,
 directional chat-source storage/routes/types, and the Roleplay/Scene setup and
-settings picker. The canonical source validation passed the shared build, the
-focused current-day context regression, context-fit regression, server lint,
-and server TypeScript checks. Full `pnpm check` remains blocked by the
-repository's pre-existing formatter failures (1,322 files); no database push
-was applicable because storage is file-backed and `pnpm db:push` is absent.
+settings picker. The original canonical source validation passed the shared
+build, focused current-day/context-fit regressions, server lint, and server
+TypeScript checks. The follow-up replay fix passed the focused
+current-day/context-fit retry regressions. Full `pnpm check` remains blocked
+by the repository's pre-existing formatter failures (1,335 files); no
+database push was applicable because storage is file-backed and
+`pnpm db:push` is absent.
 
 ## Coupling / uncertainty
 
