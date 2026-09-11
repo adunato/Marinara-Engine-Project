@@ -2,8 +2,10 @@
 
 ## Canonical unit
 
-- Candidate commit: `6d0a36360a1e0d7e030e5bb2f7298beeb3ff04e1`.
-- Source commits: `564147a4a`, `9f9d5041f`, `736e9873b`, `b1316bd71`.
+- Candidate commit: `6f0b0a91001133178d3437961074bf61f207e399`.
+- Source commits: `564147a4a`, `9f9d5041f`, `736e9873b`, `b1316bd71`,
+  `2d43e0410`; includes the CR050 memory-tool output projection/privacy
+  correction and its regression.
 - Baseline: `1a299369ac7025028c3ce1b80cc59f47b7b0691b`.
 - Dependencies: CR042; later CR052, CR054, CR055, and CR056 depend on it.
 
@@ -28,5 +30,8 @@ production build passing.
 
 ## Coupling / uncertainty
 
-CR042 retrieval is the only intended memory dependency. CR052/054/055 alter
-provider-round behavior later and must replay after this unit.
+CR042 retrieval is the only intended memory dependency. CR050 is folded here
+because its embedding-redaction fix protects this unit's
+`search_character_daily_memories` output contract; it is not a standalone CR.
+CR052/054/055 alter provider-round behavior later and must replay after this
+unit.

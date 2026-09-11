@@ -2,7 +2,7 @@
 
 ## Canonical unit
 
-- Candidate commit: `9dfe45670d95c3d0273bb49e64e6f94c3e1bf566`.
+- Candidate commit: `510417108d7def3dda84cf2898637bc9b2f0cfcc`.
 - Source commit: `c0b4317f82a8b5f66b896921b810b8f41b65715f`.
 - Baseline: `1a299369ac7025028c3ce1b80cc59f47b7b0691b`.
 - Dependencies: shared provider connection-resolution contracts; no CR

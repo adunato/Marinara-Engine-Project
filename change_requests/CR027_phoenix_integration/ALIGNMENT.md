@@ -2,7 +2,7 @@
 
 ## Canonical unit
 
-- Candidate commit: `0d439fd5e2247094791a7d9d1ecdccb03df601e1`.
+- Candidate commit: `9faeea3c6c97f82b35129d8562fb342245015b58`.
 - Source commit: `80f688df25b691ab3dc602c0c33470d32bf6124b`.
 - Baseline: `1a299369ac7025028c3ce1b80cc59f47b7b0691b`.
 - Dependencies: none.
