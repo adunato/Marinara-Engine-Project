@@ -72,3 +72,66 @@ or push as part of this intake.
 The integration is ready for review when CR035 and CR041 are ported in order
 onto the stated staging base, their existing behavior is preserved, focused
 and baseline validation passes, and the branch remains separate from staging.
+
+## Corrective amendment — 2026-09-11
+
+### Status
+
+Merged into `main`. This amendment records the corrective plan for a
+regression in the integrated behavior; application implementation requires
+explicit HLD approval before code changes begin.
+
+### Contract and observed regression
+
+CR035 is the source contract for retaining or inheriting the latest valid
+emotion when a post-generation expression result is unavailable. CR041 is the
+source contract for per-message emotion labels: the UI must display the
+emotion that was used to generate the current message. CR045 owns the folded
+integration fix `95f12b8da`, which changed UI resolution to prefer the
+post-generation `characterEmotions` value and thereby violated CR041.
+
+The two message-level states have distinct purposes:
+
+- `generationCharacterEmotions` is the emotion used to generate the current
+  message and is the value displayed for that message.
+- `characterEmotions` is a valid post-generation state for the next turn. It
+  must not be displayed as the current message's emotion.
+
+For the next prompt, a valid post-generation state wins. If it is unavailable,
+invalid, aborted, failed, or still in flight, the resolver must retain or
+inherit the latest valid prior generation-state history. The card default is
+used only when no valid prior state exists. Aborting expression evaluation
+must not clear a previously valid state.
+
+### Corrective solution
+
+Restore the CR041 display rule and make next-turn resolution use one explicit,
+validated handoff path. The handoff must account for the race in which a new
+request starts after the response is ready/unlocked but before the expression
+result has been written. The implementation must either await the in-flight
+expression result server-side (recommended) or block the new turn until the
+result is persisted; both options must preserve abort semantics and the prior
+valid state. Swipe/regeneration state must remain isolated to the selected
+message and character.
+
+### Risks and invariants
+
+- A late or aborted expression result must not overwrite a newer valid state.
+- A missing result must never reset an established conversation to the card
+  default.
+- The displayed label and the emotion-conditioned prompt input must remain
+  explainable from the message-level state used for that turn.
+- Swipes and multi-character messages must not leak emotion state across
+  messages, characters, or generations.
+
+### Validation and approval
+
+Validation must cover UI labels, prompt flavour resolution, missing/invalid
+and aborted results, in-flight handoff, swipe isolation, and defaulting only
+with no valid history. Include focused automated coverage and the agreed
+Playwright E2E scenarios if E2E validation is approved for this behavior
+change. No release, schema, or upstream-alignment work is required.
+
+Implementation is not approved by this amendment alone: obtain explicit HLD
+approval before changing application code, with server-side awaiting as the
+recommended open design choice.
