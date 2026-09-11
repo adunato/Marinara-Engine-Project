@@ -1,6 +1,6 @@
 # Change Request Tracker
 
-Last updated: 2026-09-10
+Last updated: 2026-09-11
 
 ## Repository Branch Alignment
 
@@ -91,3 +91,4 @@ Last updated: 2026-09-10
 | CR056 | merged into main | Character Briefing Roleplay Injection | Extends Character Briefing's additive Latest Briefing context from Conversation generation to applicable Roleplay responses while preserving CR044 Conversation behavior. | CR044 | Implemented, independently reviewed, and validated on `change/CR056-roleplay-character-briefing` at `c1930c34b5f433356f25c69e623f0661aebb0b8d`; fast-forwarded into the nested application `main` on 2026-09-10. Focused Roleplay briefing regression and `pnpm build:shared` passed. Full `pnpm check` remained limited by 1,336 pre-existing Prettier violations before lint/build stages. |
 | CR057 | merged into main | Character Daily Memory Retrieval in Roleplay Sessions | Extends character-owned Daily Memory retrieval into ordinary Roleplay sessions through host-managed pre-generation context, without assuming the user-facing generic Tool Use loop is enabled. | CR042, CR047 | Implemented on `change/CR057-character-daily-memory-roleplay` at `a6886412c` and fast-forwarded into local application `main` on 2026-09-09. Focused build, server TypeScript, regression, formatting, and diff checks passed. Full `pnpm check` remains limited by pre-existing repository formatting drift (1,335 files) before lint/type stages. |
 | CR058 | merged into main | Character Daily Memory Context Parity | Automatically injects eligible character-owned Daily Memories into both Conversation and Roleplay generation while preserving the explicit `search_character_daily_memories` tool. | CR042, CR047, CR057 | Implemented and validated on `change/CR058-character-daily-memory-context-parity` at `b392527a0`; integrated into the nested application `main` as merge commit `c7f043109` on 2026-09-10. |
+| CR059 | standalone | Extended Current-Day Cross-Chat Awareness | Extends Conversation awareness to complete current logical-day messages from eligible shared-character Conversations and adds explicit current-day source chats for Roleplay and Scene generation. | None | Draft HLD awaiting approval. Historical design inputs: CR010, CR014, CR017, CR028, CR036, and CR038. Planned application branch `change/CR059-extended-current-day-cross-chat-awareness`; implementation and validation pending. |
