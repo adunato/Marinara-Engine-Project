@@ -2,16 +2,15 @@
 
 ## Canonical unit
 
-- Canonical commits: `8a86032b3` (feature) followed by `a4ae30e18`
-  (replay/source-context fix).
-- Source commits: `6aab3ccc0` (feature) and `3d43fa89e` (atomic overflow
-  diagnostic fix), folded into `8a86032b3`; `a4ae30e18` is the later
-  standalone replay fix.
-- Original baseline: `7b016a0fa` (`main` before the CR059 implementation).
-- Replay baseline: maintained fork `main` at `61bfe36fc`; the candidate is
-  rebased directly on that baseline.
-- Dependencies: current shared generation/context contracts; no separate CR
-  dependency. Replay after any future changes that alter awareness, chat
+- Canonical candidate commits: `b4ffacb4f1a77424e8c00adff18890fafd882d62`
+  (feature) followed by `7f8a8edefe5f2dd6a2dd7adc1829918bc70ca6da`
+  (ordered replay/source-context safety follow-up).
+- Source implementation commits: `6aab3ccc0` (feature), `3d43fa89e`
+  (atomic overflow diagnostic fix), and `a4ae30e18` (source-context fix).
+- Housekeeping baseline: `1a299369ac7025028c3ce1b80cc59f47b7b0691b`.
+- Replay baseline: candidate CR058 commit `2e89a3c70ad0354276b5c7a1bca6993bbc53e3dc`.
+- Dependencies: CR058 and current shared generation/context contracts. Replay
+  after any future changes that alter awareness, chat
   source relations, generation context fitting, or prompt-provider limits.
 
 ## Replay invariants

@@ -2,14 +2,12 @@
 
 ## Canonical unit
 
-- Canonical application commit: `367626d4123bad18d46199863a1ab7e95bf33696`
-  (`feat: simplify scene command creation`).
-- Original nested fork `main` baseline: `7b016a0fa23d2b80ea6aaf1450515c660b2a8200`.
-- Local integration: merged into nested application `main` as
-  `c9cff9edd787b398b73fca67642f629a8ca3f41e`; the source CR branch was
-  retired after integration.
-- Dependencies: none; no replay-order constraint beyond applying the commit
-  to a compatible fork `main`.
+- Canonical candidate commit: `3f34dd0c99a5e65bf26d6bd265ed6cc2efbe527b`.
+- Source application commit: `367626d4123bad18d46199863a1ab7e95bf33696`.
+- Housekeeping replay baseline: CR059 candidate commit
+  `7f8a8edefe5f2dd6a2dd7adc1829918bc70ca6da`.
+- Dependencies: CR059; source integration merge `c9cff9edd` is omitted from
+  replay because this candidate represents the canonical behavior directly.
 
 ## Replay invariants
 

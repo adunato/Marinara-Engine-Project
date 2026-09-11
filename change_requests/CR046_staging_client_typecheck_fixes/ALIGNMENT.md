@@ -2,7 +2,7 @@
 
 ## Canonical unit
 
-- Candidate commit: `b7c65c84fc0737996028fd1d8079b1be816c22e9`.
+- Candidate commit: `21be8da1a22ba0117d9451ec41afc786da14a0d7`.
 - Source commit: `2c43888de3c436fe3e2fba8409f7e7dec61404b5`.
 - Baseline: `1a299369ac7025028c3ce1b80cc59f47b7b0691b`.
 - Dependencies: staging client state after CR045; compatibility prerequisite

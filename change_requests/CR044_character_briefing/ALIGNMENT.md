@@ -2,7 +2,7 @@
 
 ## Canonical unit
 
-- Candidate commit: `6f0b0a91001133178d3437961074bf61f207e399`.
+- Candidate commit: `efb8c56b173502f256393897bf1d21eb1bb4722c`.
 - Source commits: `564147a4a`, `9f9d5041f`, `736e9873b`, `b1316bd71`,
   `2d43e0410`; includes the CR050 memory-tool output projection/privacy
   correction and its regression.
