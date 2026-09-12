@@ -1,6 +1,7 @@
-# CR062 Implementation Plan - Character Briefing Injection Toggle
+# CR062 Implementation Plan - Character Briefing Injection Toggle and Editable Latest Briefing
 
-_Status: Proposed; not approved for implementation._
+_Status: Proposed; planning scope expanded; renewed explicit approval required
+before implementation._
 
 ## 1. Prerequisites and approval gate
 
@@ -14,6 +15,10 @@ _Status: Proposed; not approved for implementation._
 - Verify the canonical persisted-boolean naming convention. The documents use
   `injectionEnabled` as a neutral working label only; replace it everywhere
   with the verified name if the established convention differs.
+- Inspect the existing Character Briefing textarea and Save action. Reuse that
+  Save path for `latestBriefing`; do not create a second save flow. Verify the
+  established file-storage text/enum convention for the existing
+  `latestBriefing` field before finalizing the contract.
 - Inventory every `appendCharacterBriefingContext` consumer and confirm the
   current Conversation and Roleplay call sites before selecting final edits.
 - Determine whether file-native schema defaults/normalization alone persist
@@ -27,40 +32,55 @@ _Status: Proposed; not approved for implementation._
    `character_briefings` with a true default. Ensure fresh rows and
    `emptyCharacterBriefing` resolve true, legacy rows missing the field resolve
    true, and the file store materializes the default on a safe subsequent
-   write when its normalization contract requires it. Preserve all briefing
-   columns and test malformed/absent legacy values as enabled.
+   write when its normalization contract requires it. Preserve the existing
+   `latestBriefing` text and all other briefing columns; test malformed/absent
+   legacy values as enabled and verify the established text/enum storage
+   convention.
 2. **Storage mapping and patch merge.** Extend
    `character-briefings.storage.ts` row mapping, empty state, configuration
-   save, and generated-publication merge so a toggle-only save never changes
-   `latestBriefing`, source template, timestamps beyond the existing update,
-   or generation state. An omitted patch field must preserve the stored value.
+   save, and generated-publication merge. Treat omitted `latestBriefing` as
+   preserve and an explicit string, including `""`, as replace/clear. A
+   toggle-only or manual-text save must not change `latestGeneratedAt`, source,
+   connection, or other generation metadata. Preserve the edited value during
+   Generate pre-save, then let a successful generated result intentionally
+   replace it; a failed generation must retain the edit.
 3. **Shared contracts.** Extend
    `packages/shared/src/types/character-briefing.ts` and
    `packages/shared/src/schemas/character-briefing.schema.ts` with the
-   verified boolean and optional PATCH validation. Keep the field required in
-   returned state and default-compatible at runtime.
+   verified boolean, required returned `latestBriefing`, and optional PATCH
+   `latestBriefing` validation. Keep defaults compatible at runtime and allow
+   multiline strings and explicit empty strings.
 4. **Server/API contract.** Update
    `packages/server/src/routes/character-briefing.routes.ts` only as needed to
-   pass the new validated patch through the existing GET/PATCH path. Preserve
-   character existence checks and connection validation, and prove the field
-   round-trips without affecting Generate.
+   pass the validated toggle and optional text through the existing GET/PATCH
+   path. Preserve character existence checks and connection validation, reject
+   non-boolean/non-string values, and prove both fields round-trip without
+   affecting Generate.
 5. **Generation gate.** Update
    `packages/server/src/services/generation/character-briefing-context.ts`
-   so only an explicitly enabled state with a non-empty Latest Briefing emits
-   a block. Confirm both `generate.routes.ts` Conversation and Roleplay seams
-   use this helper, retain deduplication and optional-context error handling,
-   and do not alter target resolution, block format, or ordering.
-6. **Saved editor toggle.** Update
+   so only an enabled state with a non-empty Latest Briefing emits a block,
+   using the persisted edited text verbatim. Confirm both `generate.routes.ts`
+   Conversation and Roleplay seams use this helper, retain deduplication and
+   optional-context error handling, and do not alter target resolution, block
+   format, or ordering.
+6. **Saved editor and editable briefing.** Update
    `packages/client/src/lib/character-briefing-api.ts`,
    `packages/client/src/hooks/use-character-briefing.ts`, and
    `packages/client/src/components/characters/CharacterBriefingTab.tsx` to
-   hydrate, edit, and save the setting. Include the setting in the existing
-   Generate pre-save path so generation cannot silently revert it. Add the
-   required `locales/en.json` label/help copy and preserve existing controls.
+   hydrate the toggle and a controlled latest-briefing textarea from GET.
+   Reuse the existing Save button/action to persist both values, including an
+   explicit empty edit, and preserve local edits on a failed save. Include
+   both values in the existing Generate pre-save path so generation cannot
+   silently revert them. After successful Generate, refresh the textarea with
+   the intentionally replacement generated result. Add required
+   `locales/en.json` label/help copy and preserve existing controls.
 7. **Focused regressions.** Add or update server/storage/shared tests for
-   defaulting, migration, patch preservation, API round-trip, and enabled vs
-   disabled Conversation/Roleplay context. Add client tests for hydration and
-   saved toggle behavior where the existing test harness supports the tab.
+   defaulting, migration, patch preservation, omitted-versus-empty text,
+   metadata preservation, API round-trip, and enabled vs disabled
+   Conversation/Roleplay context. Add client tests for toggle/textarea
+   hydration, edit-save-reload, toggle-only save, explicit clear, multiline
+   text, and Generate pre-save/replacement behavior where the existing test
+   harness supports the tab.
 8. **Validation and handoff.** Run focused regressions and changed-surface
    checks, inspect the final diff, run `pnpm check` proportionately, and run
    `pnpm db:push` only if a real external schema is identified. Agree on
@@ -108,11 +128,12 @@ module should change.
 - **Migration/default:** a fresh record reports enabled; a legacy JSON row
   without the field reports enabled and remains enabled after reload; an
   explicit false remains false after restart; no latest briefing text is
-  removed.
-- **API/storage:** GET returns the setting; PATCH accepts true/false and
-  rejects non-boolean values; omitted toggle patches preserve the prior value;
-  toggling does not alter source template or latest briefing; Generate still
-  publishes while disabled.
+  removed; any safe normalization writes the true default.
+- **API/storage:** GET returns the setting and latest text; PATCH accepts
+  true/false and string text, rejects non-boolean/non-string values, preserves
+  fields omitted from the patch, and clears only on explicit empty text.
+  Toggle-only and text saves do not alter source, connection, or generation
+  metadata; Generate still publishes while disabled.
 - **Conversation context:** enabled and legacy records with non-empty latest
   briefings emit the existing block; disabled records emit no briefing block;
   empty/missing latest briefings remain absent; duplicate targets and storage
@@ -121,8 +142,11 @@ module should change.
   Roleplay path, without changing target filtering, attribution, or other
   context sources.
 - **Client:** editor hydration reflects saved state, Save round-trips the
-  toggle, Generate pre-saves it, reload retains it, and the latest briefing
-  remains visible while disabled.
+  toggle and latest text, Save round-trips edits including multiline and empty
+  text, toggle-only Save preserves text, Generate pre-saves the edited value,
+  reload retains it, and the latest briefing remains visible while disabled.
+  Successful Generate replaces the edit with its generated result; failed
+  Generate retains the edit.
 - **Integrity:** run focused tests, changed-surface TypeScript/lint, `pnpm
   check` as proportionate, and `git diff --check`. Record `pnpm db:push` as
   not applicable unless a non-file-backed schema is discovered. Build the
@@ -137,8 +161,9 @@ destructive data cleanup; an old reader may safely ignore the additive field.
 
 ## 6. Handoff and approval status
 
-This is an actionable proposed plan for CR062, but implementation is blocked
-until the HLD and plan are approved and the persisted field name is verified.
+This is an actionable proposed plan for the expanded CR062 scope, but
+implementation remains blocked until the amended HLD and plan receive renewed
+explicit approval and the persisted field name/text convention are verified.
 After approval, the implementation worker owns only the listed application
 surfaces; any schema boundary or shared-contract conflict must be escalated
 before changing scope.
