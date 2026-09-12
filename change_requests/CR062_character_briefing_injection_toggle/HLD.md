@@ -1,6 +1,6 @@
 # CR062 - Character Briefing Injection Toggle and Editable Latest Briefing
 
-_Status: Approved; implementation in progress as of 2026-09-12._
+_Status: Implemented and independently validated in application commit `4f8bb0265` on `change/CR062-character-briefing-injection-toggle`; not yet integrated or shipped._
 
 ## 1. Problem
 
@@ -200,6 +200,13 @@ result.
   application uses file-backed storage, so a file-native migration regression
   is the expected schema evidence. Discuss focused Playwright coverage for
   the saved editor toggle before validation.
+
+Validation record: independent review found no substantive defect. The focused
+regression passed (1/1), client/server/shared lints passed, and `git diff
+--check` passed. `pnpm db:push` was not applicable because the application has
+no such script or Drizzle workflow. The broad `pnpm check` remains limited by
+1,333 unrelated pre-existing formatting failures and was not rerun for this
+validation pass.
 
 ## 9. Rollback
 

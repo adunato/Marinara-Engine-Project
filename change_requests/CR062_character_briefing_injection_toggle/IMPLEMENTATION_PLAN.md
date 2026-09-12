@@ -1,6 +1,6 @@
 # CR062 Implementation Plan - Character Briefing Injection Toggle and Editable Latest Briefing
 
-_Status: Approved; implementation in progress as of 2026-09-12._
+_Status: Implemented and independently validated in application commit `4f8bb0265` on `change/CR062-character-briefing-injection-toggle`; not yet integrated or shipped._
 
 ## 1. Prerequisites and approval gate
 
@@ -162,7 +162,12 @@ destructive data cleanup; an old reader may safely ignore the additive field.
 ## 6. Handoff and approval status
 
 The expanded CR062 scope received renewed explicit approval on 2026-09-12.
-Implementation is authorized for only the listed application surfaces; the
-persisted field name/text convention must still be verified during
-implementation, and any schema boundary or shared-contract conflict must be
-escalated before changing scope.
+Implementation and independent review/validation are complete on the listed
+application surfaces. Review found no substantive defect. The focused
+regression passed (1/1), client/server/shared lints passed, and `git diff
+--check` passed. `pnpm db:push` was not applicable because the application has
+no such script or Drizzle workflow. The broad `pnpm check` remains limited by
+1,333 unrelated pre-existing formatting failures and was not rerun for this
+validation pass. The application commit remains on the feature branch and has
+not been integrated or shipped; later stages must handle integration and
+worktree cleanup.
