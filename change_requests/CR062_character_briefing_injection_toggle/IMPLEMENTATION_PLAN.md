@@ -1,6 +1,6 @@
 # CR062 Implementation Plan - Character Briefing Injection Toggle and Editable Latest Briefing
 
-_Status: Implemented and independently validated in application commit `4f8bb0265` on `change/CR062-character-briefing-injection-toggle`; not yet integrated or shipped._
+_Status: Implemented and independently validated in application commit `4f8bb0265`; fast-forwarded into local nested application `main` and built successfully. No remote publication or release._
 
 ## 1. Prerequisites and approval gate
 
@@ -168,6 +168,7 @@ regression passed (1/1), client/server/shared lints passed, and `git diff
 --check` passed. `pnpm db:push` was not applicable because the application has
 no such script or Drizzle workflow. The broad `pnpm check` remains limited by
 1,333 unrelated pre-existing formatting failures and was not rerun for this
-validation pass. The application commit remains on the feature branch and has
-not been integrated or shipped; later stages must handle integration and
-worktree cleanup.
+validation pass. The canonical application commit was fast-forwarded into
+local nested `main` from `0c5291df3`; the feature branch and temporary
+worktree were retired after integration. No remote publication or release was
+performed. The replay contract is recorded in `ALIGNMENT.md`.

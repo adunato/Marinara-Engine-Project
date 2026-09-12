@@ -1,6 +1,6 @@
 # CR062 - Character Briefing Injection Toggle and Editable Latest Briefing
 
-_Status: Implemented and independently validated in application commit `4f8bb0265` on `change/CR062-character-briefing-injection-toggle`; not yet integrated or shipped._
+_Status: Implemented and independently validated in application commit `4f8bb0265`; fast-forwarded into local nested application `main` and built successfully. No remote publication or release._
 
 ## 1. Problem
 
@@ -216,3 +216,9 @@ content; rollback must not perform destructive cleanup. Because the field is
 additive, a reverted reader may ignore the setting while retaining the stored
 briefing data; any compatibility cleanup would require a separately reviewed
 bounded migration and is not part of this CR.
+
+## 10. Handoff
+
+The canonical application commit `4f8bb0265` was fast-forwarded into local
+nested `main` from `0c5291df3`. The replay contract is recorded in
+`ALIGNMENT.md`; no remote push, pull request, or release was requested.
