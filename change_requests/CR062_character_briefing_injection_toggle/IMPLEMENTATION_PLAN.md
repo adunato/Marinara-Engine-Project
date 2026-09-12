@@ -1,12 +1,12 @@
 # CR062 Implementation Plan - Character Briefing Injection Toggle and Editable Latest Briefing
 
-_Status: Proposed; planning scope expanded; renewed explicit approval required
-before implementation._
+_Status: Approved; implementation in progress as of 2026-09-12._
 
 ## 1. Prerequisites and approval gate
 
-- Obtain approval for the CR062 HLD and this implementation plan before
-  creating an application worktree or changing product code.
+- Renewed explicit approval for the expanded CR062 HLD and this implementation
+  plan was recorded on 2026-09-12 before creating an application worktree or
+  changing product code.
 - Use nested application `main`, which contains merged CR044 and CR056, and
   create the dedicated branch/worktree
   `change/CR062-character-briefing-injection-toggle` only after approval.
@@ -161,9 +161,8 @@ destructive data cleanup; an old reader may safely ignore the additive field.
 
 ## 6. Handoff and approval status
 
-This is an actionable proposed plan for the expanded CR062 scope, but
-implementation remains blocked until the amended HLD and plan receive renewed
-explicit approval and the persisted field name/text convention are verified.
-After approval, the implementation worker owns only the listed application
-surfaces; any schema boundary or shared-contract conflict must be escalated
-before changing scope.
+The expanded CR062 scope received renewed explicit approval on 2026-09-12.
+Implementation is authorized for only the listed application surfaces; the
+persisted field name/text convention must still be verified during
+implementation, and any schema boundary or shared-contract conflict must be
+escalated before changing scope.

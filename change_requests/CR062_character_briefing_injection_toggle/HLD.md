@@ -1,6 +1,6 @@
 # CR062 - Character Briefing Injection Toggle and Editable Latest Briefing
 
-_Status: Planning; approval required before implementation._
+_Status: Approved; implementation in progress as of 2026-09-12._
 
 ## 1. Problem
 
