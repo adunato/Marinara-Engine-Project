@@ -24,10 +24,14 @@ _Status: Approved for implementation by direct user instruction on 2026-09-13; i
 2. **Character Briefing source selection.** In the Character Briefing
    generation/replacement service, resolve the concrete target character ID and
    reuse or extract CR059's authorized `chats.characterIds` membership and
-   preceding logical-day/handover/timezone selection. Filter hidden, empty, and
-   unsupported-role messages; retain user, assistant, and narrator messages;
-   order by `createdAt,id`; and deduplicate source Conversations. There is no
-   current chat in this request.
+   preceding logical-day/timezone selection. Honor the established
+   `conversationStartForCharacterIds` participant/handover boundary: when
+   target-character start markers exist, include only messages after the latest
+   marker; pre-marker messages are not target participation. With no marker,
+   retain ordinary eligibility. Filter hidden, empty, and unsupported-role
+   messages; retain user, assistant, and narrator messages; order by
+   `createdAt,id`; and deduplicate source Conversations. There is no current
+   chat in this request.
 3. **Tagged complete-context compiler.** Reuse or extract the CR059 formatter
    to emit one sanitized XML/Markdown/plain-text-compatible untrusted block
    with source Conversation, source day, message, role/speaker, and
@@ -79,8 +83,11 @@ metadata, or broad database module should change.
   `chats.characterIds` contains the concrete briefing target character are
   selected; source IDs are deduplicated; no-target requests receive none; and
   unavailable/inaccessible sources do not fail generation.
-- **Day/filtering:** the established preceding logical-day/handover and
-  source-timezone window is applied; hidden/empty/unsupported messages are
+- **Day/filtering:** the established preceding logical-day and source-timezone
+  window is applied, together with the `conversationStartForCharacterIds`
+  participant/handover boundary: a single marker and the latest of multiple
+  markers bound inclusion, while no marker retains ordinary eligibility;
+  pre-marker messages are excluded. Hidden/empty/unsupported messages are
   excluded; user/assistant/narrator messages sort by `createdAt,id`.
 - **Briefing prompt contract:** the specific Character Briefing
   generation/replacement request has at most one tagged, sanitized, untrusted

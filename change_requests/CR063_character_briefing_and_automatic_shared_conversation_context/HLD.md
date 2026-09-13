@@ -24,6 +24,11 @@ or change Daily Memory behavior.
 - For a specific Character Briefing generation/replacement request, discover
   Conversations in which the target character participates using the existing
   `chats.characterIds` membership boundary.
+- For each eligible source Conversation, honor the established
+  `conversationStartForCharacterIds` participant/handover boundary: when a
+  target-character start marker exists, include only messages after the latest
+  such marker; pre-marker messages are not conversations in which the target
+  participated. A source with no marker retains ordinary eligibility.
 - Include the complete visible, non-empty user, assistant, and narrator
   messages from each eligible source Conversation's preceding logical day in
   that Character Briefing request, in deterministic chronological order and
@@ -100,7 +105,12 @@ This is a presentation default and does not add a persisted field.
 In the existing Character Briefing generation/replacement service, resolve the
 concrete target character ID. Select authorized Conversations whose
 `chats.characterIds` contains that character. Apply CR059's existing
-preceding logical-day/handover and source-timezone semantics. Character
+preceding logical-day and source-timezone semantics. Within each eligible
+source, apply the established `conversationStartForCharacterIds` handover
+boundary for the target character: if one or more start markers exist, retain
+only messages after the latest marker; if none exists, retain the ordinary
+eligible message window. Pre-marker messages must not be treated as target
+participation. Character
 Briefing generation has no current chat, so there is no current-chat exclusion
 case to add. Exclude hidden messages, empty content, and unsupported roles;
 retain user, assistant, and narrator messages; order them by `createdAt` then
@@ -161,9 +171,12 @@ The implementation and tests must demonstrate both sides of the boundary:
   toggle, and multiline behavior.
 - Each included source is an authorized Conversation whose membership contains
   the concrete briefing target character; source IDs are deduplicated.
-- The existing preceding logical-day/handover and source-timezone semantics are
-  applied. Hidden or empty messages and unsupported roles are absent; user,
-  assistant, and narrator messages remain ordered by `createdAt,id`.
+- The existing preceding logical-day and source-timezone semantics are applied,
+  and the established `conversationStartForCharacterIds` boundary is honored:
+  only messages after the latest target-character start marker are included;
+  sources without a marker retain ordinary eligibility. Hidden or empty
+  messages and unsupported roles are absent; user, assistant, and narrator
+  messages remain ordered by `createdAt,id`.
 - The Character Briefing generation/replacement request includes every
   eligible message in full, with no CR063 size limit, truncation, or omission.
 - The block is inserted at most once and tagged as sanitized, untrusted
@@ -183,9 +196,11 @@ The implementation and tests must demonstrate both sides of the boundary:
 - **Privacy leakage:** enforce source authorization and target membership on
   the server, not from caller-provided IDs; keep the block on the specific
   Character Briefing request only.
-- **Day-window mismatch:** reuse CR059's established preceding logical-day,
-  handover, timezone, and filtering semantics rather than introducing a new
-  interpretation.
+- **Day-window or participant-boundary mismatch:** reuse CR059's established
+  preceding logical-day, timezone, filtering, and
+  `conversationStartForCharacterIds` handover semantics rather than
+  introducing a new interpretation; specifically, use the latest target start
+  marker and exclude pre-marker messages.
 - **Prompt growth and provider limits:** complete source text is an explicit
   requirement, so CR063 must not silently truncate or cap it. Validate the
   complete assembled block and report any existing provider failure without
@@ -203,7 +218,9 @@ The implementation and tests must demonstrate both sides of the boundary:
 - Client regression for the sixteen-row textarea default and preservation of
   existing Save/Generate/toggle behavior.
 - Server/shared selector regressions for membership/authorization, the
-  established preceding logical-day boundaries, timezone/handover semantics,
+  established preceding logical-day boundaries, source timezone, and
+  `conversationStartForCharacterIds` participant/handover semantics (single
+  marker, multiple markers using the latest marker, and no marker), plus
   hidden/empty/role filtering, deterministic ordering, deduplication, and
   unavailable sources.
 - Character Briefing prompt regressions proving complete untruncated message
