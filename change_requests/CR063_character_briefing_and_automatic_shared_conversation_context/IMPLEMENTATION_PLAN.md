@@ -1,6 +1,6 @@
 # CR063 Implementation Plan - Character Briefing and Automatic Shared Conversation Context
 
-_Status: Proposed; Planning; implementation approval pending._
+_Status: Approved for implementation by direct user instruction on 2026-09-13; implementation in progress._
 
 ## 1. Prerequisites and approval gate
 
@@ -107,8 +107,9 @@ non-briefing prompt paths. No destructive data migration is authorized.
 
 ## 6. Approval status and handoff
 
-This plan is documentation-only and remains **Proposed; Planning**. No
-application worktree, product-code implementation, push, or release is
-authorized until the Character Briefing-only scope and CR059 reuse/extraction
-seam are approved. After approval, the worker must report any material
-conflict with CR059/CR062 seams before expanding scope.
+The Character Briefing-only scope and CR059 reuse/extraction seam were approved
+by the user's direct instruction on 2026-09-13 ("go ahead. then merge into main
+and build"). The application worktree and product-code implementation are now
+authorized under this plan. Push and release remain outside this authorization.
+The worker must report any material conflict with CR059/CR062 seams before
+expanding scope.
