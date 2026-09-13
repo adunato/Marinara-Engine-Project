@@ -1,6 +1,6 @@
 # CR064 - Chronologically Group Character Memory Retrieval by Day
 
-_Status: Intake opened; HLD and implementation plan are draft and require planning approval._
+_Status: Planning contract clarified by user; implementation remains pending._
 
 ## 1. Problem
 
@@ -30,7 +30,8 @@ budgets, and mode-specific inclusion must remain unchanged.
   - the memory tool used by Character Briefing and any other caller of that
     tool.
 - Show concrete, clearly illustrative tag/serialization examples so the
-  returned shape can be reviewed before implementation.
+  returned shape can be reviewed before implementation. Public grouped
+  payloads expose only the day date, memory text, and saved `importance`.
 - Identify the authoritative timestamp, timezone, and logical-day boundary for
   grouping, including behavior for missing or invalid timestamps.
 
@@ -93,15 +94,20 @@ records by their resolved day key and emits an ordered list of day groups:
 
 ```text
 CharacterMemoryDayGroup[]
-  { dayKey, memories: CharacterMemoryRecord[] }
+  { date, memories: { text, importance }[] }
 ```
 
-`dayKey` is a presentation/serialization key, not a new persisted field.
+The internal day key is exposed as the group's `date` (`YYYY-MM-DD`); it is a
+presentation/serialization key, not a new persisted field. The public memory
+record exposes only `text` and `importance`.
 Day groups sort descending by the selected day key (newest first). Within a
 group, records retain the existing retrieval order so grouping does not alter
-relevance ranking. The exact public TypeScript/tool shape, whether scores and
-timestamps remain exposed, and whether a flat compatibility view is needed
-must be confirmed during planning.
+relevance ranking. The public grouped shape contains only the day date,
+memory text, and `importance`, where `importance` is the saved user-assigned
+priority from 1 (lowest) through 5 (highest). It is not the derived retrieval
+`rankScore`. Retrieval IDs, exact timestamps, and rank scores may remain
+available to internal code and parity tests, but are not exposed in the
+grouped payload unless a separate consumer requirement is approved.
 
 The day key must be derived from the existing memory timestamp and established
 logical-day/timezone semantics, rather than the viewer's local clock by
@@ -117,15 +123,15 @@ or fields. XML-capable consumers could receive one shared semantic shape:
 ```xml
 <character_memory_days>
   <day date="2026-09-12">
-    <memory id="memory-42" created_at="2026-09-12T18:30:00Z">
+    <memory importance="5">
       The studio moved the launch review to Friday.
     </memory>
-    <memory id="memory-17" created_at="2026-09-12T09:05:00Z">
+    <memory importance="3">
       Rowan prefers concise progress updates.
     </memory>
   </day>
   <day date="2026-09-10">
-    <memory id="memory-08" created_at="2026-09-10T14:20:00Z">
+    <memory importance="4">
       The garden gate needs a new hinge.
     </memory>
   </day>
@@ -137,11 +143,11 @@ The same result in a Markdown-capable boundary could be rendered as:
 ```markdown
 <character_memory_days>
 ### 2026-09-12
-- [memory-42 | 2026-09-12T18:30:00Z] The studio moved the launch review to Friday.
-- [memory-17 | 2026-09-12T09:05:00Z] Rowan prefers concise progress updates.
+- [importance=5] The studio moved the launch review to Friday.
+- [importance=3] Rowan prefers concise progress updates.
 
 ### 2026-09-10
-- [memory-08 | 2026-09-10T14:20:00Z] The garden gate needs a new hinge.
+- [importance=4] The garden gate needs a new hinge.
 </character_memory_days>
 ```
 
@@ -150,26 +156,27 @@ For a plain-text tool response, the equivalent could be:
 ```text
 [character_memory_days]
 [day: 2026-09-12]
-[memory id=memory-42 created_at=2026-09-12T18:30:00Z]
+[memory importance=5]
 The studio moved the launch review to Friday.
 [/memory]
-[memory id=memory-17 created_at=2026-09-12T09:05:00Z]
+[memory importance=3]
 Rowan prefers concise progress updates.
 [/memory]
 [/day]
 [day: 2026-09-10]
-[memory id=memory-08 created_at=2026-09-10T14:20:00Z]
+[memory importance=4]
 The garden gate needs a new hinge.
 [/memory]
 [/day]
 [/character_memory_days]
 ```
 
-These examples intentionally show the same day ordering and record identity
-across three renderers. Preview may use native UI sections rather than literal
-tags, but it must consume the same ordered groups. Prompt/tool wrappers must
-retain any existing untrusted-content framing and escaping rules; grouping
-must not make memory text structural instructions.
+These examples intentionally show the same day ordering and `importance`
+value across three renderers. Preview may use native UI sections rather than
+literal tags, but it must consume the same ordered groups. Prompt/tool
+wrappers must retain any existing untrusted-content framing and escaping
+rules; grouping must not make memory text structural instructions. No public
+grouped renderer includes retrieval `id`, `created_at`, or `rankScore`.
 
 ### Consumer integration
 
@@ -182,8 +189,9 @@ must visibly preserve day grouping where this CR applies.
 
 ## 6. Invariants and acceptance expectations
 
-- For identical retrieval inputs and settings, the set of returned memory IDs,
-  scores, and existing selection decisions is unchanged.
+- For identical retrieval inputs and settings, the internal set of selected
+  memory IDs, scores, and existing selection decisions is unchanged; those
+  fields are not part of the public grouped payload.
 - Day groups are ordered from newest to oldest according to the approved
   authoritative day key.
 - Within each day group, existing retrieval order is preserved unless an
@@ -210,7 +218,9 @@ must visibly preserve day grouping where this CR applies.
 - **Tag-format compatibility:** model prompts and tool consumers may depend on
   current wrappers or flat fields. Treat the examples as proposed, inventory
   all callers, and preserve framing/escaping while adding a versioned or
-  adapter-compatible shape if required.
+  adapter-compatible shape if required. Keep retrieval IDs, exact timestamps,
+  and rank scores internal where a Preview interaction or diagnostic needs
+  them; do not leak them into the grouped/tagged payload.
 - **Consumer drift:** Preview, Conversation, Roleplay, Game, Briefing, and
   other tool callers may have different assembly seams. Establish one shared
   semantic contract and test every supported route.
@@ -234,7 +244,9 @@ must visibly preserve day grouping where this CR applies.
 - Memory-tool tests prove Character Briefing and every discovered caller
   receive equivalent day groups and preserve untrusted-content handling.
 - Tagged XML/Markdown/plain-text snapshots (where supported) prove examples
-  map to the same semantic result and memory text cannot become structure.
+  map to the same semantic result, expose `importance` as saved priority, do
+  not expose `id`, `created_at`, or `rankScore`, and keep memory text from
+  becoming structure.
 - Run focused server/shared/client checks, changed-surface lint/typecheck,
   `git diff --check`, and a proportionate build/check. Because this is
   behavior-bearing, agree during validation whether focused Playwright E2E
@@ -242,11 +254,14 @@ must visibly preserve day grouping where this CR applies.
 
 ## 9. Approval gate and handoff
 
-This intake records the user's requested investigation and proposed contract.
-Planning approval is required before application implementation. Planning must
-resolve the authoritative day/timezone source, missing/invalid timestamp
-handling, duplicate behavior, exact grouped TypeScript/tool contract, and
-whether any legacy flat consumer needs an internal compatibility adapter.
+This intake records the user's requested investigation and the clarified
+public contract. The direct user instruction supplies approval to proceed with
+planning and implementation of the clear contract, subject to resolving the
+authoritative day/timezone source, missing/invalid timestamp handling,
+duplicate behavior, exact grouped TypeScript/tool contract, and whether any
+legacy flat consumer needs an internal compatibility adapter. Any such adapter
+must remain private and must not add `id`, `created_at`, or `rankScore` to the
+grouped/tagged payload.
 
 The implementation worker must report any conflict with the shared retrieval
 policy or any need to change selection/ranking/budget behavior rather than

@@ -1,6 +1,7 @@
 # CR064 Implementation Plan - Chronologically Group Character Memory Retrieval by Day
 
-_Status: Draft intake plan; planning approval required before implementation._
+_Status: User-clarified plan; implementation pending day-boundary and contract
+resolution._
 
 ## 1. Prerequisites and approval gate
 
@@ -17,7 +18,10 @@ _Status: Draft intake plan; planning approval required before implementation._
 - Resolve before coding: authoritative timestamp/day key; timezone and
   logical-day rollover; missing/invalid-date handling; duplicate IDs; exact
   shared result type; renderer/tag compatibility; and any private flat-view
-  adapter required by legacy callers.
+  adapter required by legacy callers. The public grouped result must contain
+  only `date`, memory text, and saved `importance` (integer 1–5);
+  `importance` is user-assigned priority, not retrieval `rankScore`. Do not
+  expose memory `id`, `created_at`, or `rankScore` in grouped/tagged output.
 - A low-level design is warranted after approval because the contract crosses
   server retrieval/serialization, tool output, prompt assembly, and client
   Preview rendering.
@@ -30,6 +34,9 @@ _Status: Draft intake plan; planning approval required before implementation._
 2. **Define the semantic contract.** Add the approved day-group type and a
    pure post-retrieval grouping function. Partition the existing ordered list,
    sort day groups newest-first, and preserve existing order within groups.
+   Emit only each group's date and each memory's text plus saved `importance`
+   in the public shape. Keep IDs, exact timestamps, and rank scores available
+   only to internal logic/tests where required.
    Do not change the query, candidate selection, scoring, ranking, filters,
    budgets, or mode-specific inclusion.
 3. **Implement date resolution.** Apply the approved timestamp/timezone/
@@ -44,10 +51,12 @@ _Status: Draft intake plan; planning approval required before implementation._
    preserving existing memory text, controls, loading state, error state, and
    empty state.
 6. **Update prompt/tool serialization.** Emit the approved XML/tagged,
-   Markdown, or plain-text representation at each boundary. Ensure the
-   illustrative tag examples correspond to one semantic result and that memory
-   content remains leaf content. Add a private flattening adapter only if
-   inventory proves an internal legacy consumer requires it.
+   Markdown, or plain-text representation at each boundary, using the
+   `date`/text/`importance` contract. Ensure the illustrative tag examples
+   correspond to one semantic result and that memory content remains leaf
+   content. Add a private flattening adapter only if inventory proves an
+   internal legacy consumer requires it; it must not re-expose `id`,
+   `created_at`, or `rankScore` publicly.
 7. **Add consumer regressions.** Cover Preview, all supported chat modes,
    Character Briefing, and other tool callers; prove result parity and no
    prompt-scope leakage.
@@ -75,8 +84,9 @@ should change.
 
 ## 4. Verification and acceptance cases
 
-- **Selection parity:** identical inputs yield identical selected IDs, scores,
-  filters, budgets, and existing within-result order.
+- **Selection parity:** identical inputs yield identical internal selected IDs,
+  scores, filters, budgets, and existing within-result order; the public
+  grouped payload contains none of those identifiers or rank scores.
 - **Grouping:** multiple day groups sort newest-first; same-day records remain
   in retrieval order; one-day and empty results behave safely.
 - **Date policy:** approved timezone/rollover and missing/invalid-date behavior
@@ -87,9 +97,10 @@ should change.
   applicable mode gets equivalent semantic groups without inclusion changes.
 - **Tool callers:** Character Briefing and every discovered memory-tool caller
   receive equivalent groups; tool schema/compatibility behavior is explicit.
-- **Serialization:** XML/tagged, Markdown, and plain-text renderings retain
-  source/day/record identity as approved, preserve untrusted leaf content, and
-  do not expose memory text as control tags.
+- **Serialization:** XML/tagged, Markdown, and plain-text renderings expose
+  day date, memory text, and saved `importance` only; they do not expose
+  memory `id`, `created_at`, or `rankScore`, preserve untrusted leaf content,
+  and do not expose memory text as control tags.
 - **Safety:** no persisted records or retrieval settings change; unavailable
   data and empty results retain existing safe degradation.
 
