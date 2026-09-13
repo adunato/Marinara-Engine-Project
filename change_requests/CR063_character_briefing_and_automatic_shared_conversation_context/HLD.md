@@ -1,6 +1,6 @@
 # CR063 - Character Briefing and Automatic Shared Conversation Context
 
-_Status: Approved for implementation by direct user instruction on 2026-09-13._
+_Status: Implemented, validated, and integrated into local nested application `main` on 2026-09-13._
 
 ## 1. Problem
 
@@ -238,16 +238,19 @@ The implementation and tests must demonstrate both sides of the boundary:
 ## 9. Approval gate and handoff
 
 The Character Briefing-only scope and the reuse/extraction and insertion seam
-for the CR059 selector/formatter are approved for implementation by the user's
-direct instruction on 2026-09-13 ("go ahead. then merge into main and build").
+for the CR059 selector/formatter were approved for implementation by the
+user's direct instruction on 2026-09-13 ("go ahead. then merge into main and
+build"). The implementation was completed as the ordered application commits
+`9ab666412` and `8c4483fd4`, then fast-forwarded into local nested `main`.
 The existing preceding logical-day semantics, complete-text requirement,
 absence of a current-chat exclusion case, and exclusion of all other prompt
 paths are part of this clarified contract; they are not separate route or cap
 approval gates.
 
-This HLD does not change automatic Daily Memory retrieval or injection. Once
-the scope and reuse details are approved, this HLD and the implementation plan
-become the authority for the application worktree.
+This HLD does not change automatic Daily Memory retrieval or injection. This
+HLD and the implementation plan were the authority for the application
+worktree. No remote push, pull request, release, or upstream alignment was
+performed.
 
 ## 10. Rollback
 

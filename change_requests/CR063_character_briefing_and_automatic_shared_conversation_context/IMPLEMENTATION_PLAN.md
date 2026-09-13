@@ -1,6 +1,6 @@
 # CR063 Implementation Plan - Character Briefing and Automatic Shared Conversation Context
 
-_Status: Approved for implementation by direct user instruction on 2026-09-13; implementation in progress._
+_Status: Implemented, validated, and integrated into local nested application `main` on 2026-09-13._
 
 ## 1. Prerequisites and approval gate
 
@@ -116,7 +116,20 @@ non-briefing prompt paths. No destructive data migration is authorized.
 
 The Character Briefing-only scope and CR059 reuse/extraction seam were approved
 by the user's direct instruction on 2026-09-13 ("go ahead. then merge into main
-and build"). The application worktree and product-code implementation are now
-authorized under this plan. Push and release remain outside this authorization.
-The worker must report any material conflict with CR059/CR062 seams before
-expanding scope.
+and build"). The application implementation completed as ordered commits
+`9ab666412` and `8c4483fd4`, and was fast-forwarded into local nested `main`.
+Focused regressions and the primary shared/server/client build passed. Broad
+`pnpm check` remains limited by 1,337 pre-existing formatting failures. Push,
+release, upstream alignment, and E2E coverage remain outside this change.
+
+## 6. Completion and handoff
+
+- **Canonical implementation:** `9ab666412` followed by `8c4483fd4`.
+- **Integrated destination:** local nested `Marinara-Engine/main` at
+  `8c4483fd4`; the dedicated CR worktree and branch were retired.
+- **Scope confirmation:** the added context is confined to Character Briefing
+  generation/replacement; ordinary prompts and CR058 Daily Memory behavior
+  remain unchanged.
+- **Residual validation note:** `pnpm check` is blocked by pre-existing
+  repository formatting failures (1,337 files). No database schema change was
+  present, so `pnpm db:push` was not applicable.
