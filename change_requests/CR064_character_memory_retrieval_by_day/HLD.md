@@ -187,6 +187,27 @@ caller that still requires a flat internal list may flatten the grouped result
 only at a strictly private compatibility seam, but user/model-facing outputs
 must visibly preserve day grouping where this CR applies.
 
+### Consumer and client support matrix
+
+Every supported client or consumer of character-memory retrieval must be
+covered by the implementation and receive the same semantic result. The
+serialization may be native UI, JSON, XML/tagged text, Markdown, or plain
+text, but each boundary must preserve newest-day-first grouping, existing
+within-day retrieval order, memory text, and saved `importance` (1–5).
+
+| Consumer/client boundary | Required grouped representation | Support requirement |
+| --- | --- | --- |
+| Character Memories Preview API | Structured day groups: `{ date, memories: [{ text, importance }] }` | The API contract changes atomically with its clients; no supported client may continue to depend on a user-facing flat retrieval array. |
+| Character Memories Preview client/UI | Native day sections ordered newest first | Render every day group from the API, preserve existing loading/empty/error states and memory controls, and verify all supported client surfaces that use this endpoint. |
+| Chat context formation: Conversation, Roleplay, Game, and any other supported mode | Existing prompt wrapper/escaping with equivalent day-tagged or text serialization | Verify every mode and ensure no mode silently receives an ungrouped result or changes its retrieval settings. |
+| Conversation memory tool | Structured/tool serialization with day groups and `importance` | Preserve the existing tool contract and safety framing while making day grouping visible to the model; test the tool directly. |
+| Character Briefing and every other memory-tool caller | The caller's existing serialization with equivalent day groups | Inventory all callers and update them in the same change; no discovered caller may be left on the old flat user/model-facing format. |
+
+The existing day editor/browsing endpoint is not a retrieval consumer and is
+not changed by this CR. Any additional supported client discovered during
+implementation is automatically in scope for this matrix; implementation must
+report a contract conflict rather than add a silent compatibility fallback.
+
 ## 6. Invariants and acceptance expectations
 
 - For identical retrieval inputs and settings, the internal set of selected
@@ -198,6 +219,9 @@ must visibly preserve day grouping where this CR applies.
   approved contract explicitly documents an equivalent stable order.
 - Preview, all supported chat modes, Character Briefing's memory tool, and
   other callers use the same semantic groups and day-key rules.
+- Every supported client of the Preview/API or tool surfaces is updated and
+  validated in the same release; no user/model-facing client silently falls
+  back to the prior flat format.
 - Empty results remain safe and do not manufacture a day group.
 - Missing/invalid timestamps, memories that do not map to a day, timezone
   boundaries, and duplicate records have an explicit approved policy before
@@ -224,6 +248,11 @@ must visibly preserve day grouping where this CR applies.
 - **Consumer drift:** Preview, Conversation, Roleplay, Game, Briefing, and
   other tool callers may have different assembly seams. Establish one shared
   semantic contract and test every supported route.
+- **Client coverage gaps:** a supported web, mobile, or integration client may
+  consume a retrieval boundary without sharing its implementation module.
+  Inventory API and tool callers before coding, update each client in the
+  same change, and make unsupported/legacy consumers explicit rather than
+  silently returning a flat payload.
 - **Empty/undated records:** silently discarding or inventing dates would alter
   visible results. Decide an explicit stable bucket/fallback or preservation
   policy during planning.

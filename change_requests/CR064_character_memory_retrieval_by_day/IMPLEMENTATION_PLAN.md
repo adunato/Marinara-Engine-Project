@@ -13,6 +13,12 @@ resolution._
 - Inventory the existing shared retrieval service, Preview seam, every
   supported Conversation/Roleplay/Game context assembler, and all callers of
   the Character Briefing memory tool.
+- Produce a complete client/consumer inventory before implementation. At
+  minimum it must cover the Preview API and every supported Preview client/UI,
+  all supported chat modes, the Conversation memory tool, Character Briefing,
+  and every other memory-tool caller. The inventory must explicitly confirm
+  whether any web, mobile, or integration client consumes these boundaries;
+  each confirmed client is part of this CR and must be updated and validated.
 - Confirm the existing retrieval operation's selection, score/rank, filter,
   budget, and mode-inclusion invariants with parity fixtures.
 - Resolve before coding: authoritative timestamp/day key; timezone and
@@ -47,9 +53,12 @@ resolution._
    and every discovered Character Briefing/other memory-tool caller through the
    shared semantic result. Preserve existing untrusted-content framing,
    escaping, wrapper conventions, and caller query construction.
-5. **Update Preview.** Render one section per day in newest-first order while
-   preserving existing memory text, controls, loading state, error state, and
-   empty state.
+5. **Update every client boundary.** Change the Preview API and all supported
+   clients that consume it together: return structured day groups from the API
+   and render one native section per day in newest-first order in each client.
+   Preserve existing memory text, controls, loading state, error state, and
+   empty state. Do not leave a supported client dependent on the old flat
+   user-facing array.
 6. **Update prompt/tool serialization.** Emit the approved XML/tagged,
    Markdown, or plain-text representation at each boundary, using the
    `date`/text/`importance` contract. Ensure the illustrative tag examples
@@ -57,9 +66,11 @@ resolution._
    content. Add a private flattening adapter only if inventory proves an
    internal legacy consumer requires it; it must not re-expose `id`,
    `created_at`, or `rankScore` publicly.
-7. **Add consumer regressions.** Cover Preview, all supported chat modes,
-   Character Briefing, and other tool callers; prove result parity and no
-   prompt-scope leakage.
+7. **Add consumer regressions.** Cover the Preview API, every supported Preview
+   client, all supported chat modes, Character Briefing, and every other tool
+   caller; prove result parity, day ordering, importance preservation, and no
+   prompt-scope leakage. Add an explicit coverage check for the completed
+   client/consumer inventory.
 8. **Validate and hand off.** Run focused checks, changed-surface lint/type
    checks, `git diff --check`, and a proportionate build/check. Decide with
    the user whether focused CR064 Playwright coverage is required, then proceed
@@ -71,7 +82,8 @@ Exact paths require implementation inspection. Expected surfaces include:
 
 - the existing server/shared character-memory retrieval result and formatting
   modules;
-- Preview data/query and UI components under `packages/client/`;
+- Preview API/data/query and every supported client/UI component under
+  `packages/client/` (plus any other client package identified by inventory);
 - Conversation, Roleplay, Game, and other supported context/prompt assembly
   modules;
 - Character Briefing and shared memory-tool schemas/adapters;
@@ -92,11 +104,15 @@ should change.
 - **Date policy:** approved timezone/rollover and missing/invalid-date behavior
   are deterministic and tested at boundaries.
 - **Preview:** day sections/headings show newest to oldest and preserve existing
-  UI behavior outside grouping.
+  UI behavior outside grouping. The API and every supported client agree on
+  the same structured day-group contract.
 - **Chat context:** every supported Conversation, Roleplay, Game, and other
   applicable mode gets equivalent semantic groups without inclusion changes.
 - **Tool callers:** Character Briefing and every discovered memory-tool caller
   receive equivalent groups; tool schema/compatibility behavior is explicit.
+- **Client coverage:** the inventory identifies every supported API, web,
+  mobile, and integration client that consumes retrieval; each is updated and
+  validated, or any incompatibility is escalated before implementation closes.
 - **Serialization:** XML/tagged, Markdown, and plain-text renderings expose
   day date, memory text, and saved `importance` only; they do not expose
   memory `id`, `created_at`, or `rankScore`, preserve untrusted leaf content,
