@@ -24,10 +24,12 @@ _Status: Approved for implementation; active on
    boundaries.
 2. **Simplify serialization.** Emit
    `<character_briefing_conversation_context>`, explicit untrusted historical
-   reference prose, one `<source_day>YYYY-MM-DD</source_day>`,
-   `<conversation name="…">`, and `<message speaker="…">text</message>`.
-   Preserve the resolved CR063 day, source display names, speaker values, full
-   message text, order, and escaping.
+   reference prose, `<conversation name="…">` with its associated
+   `<source_day>YYYY-MM-DD</source_day>` immediately before the conversation's
+   messages, and `<message speaker="…">text</message>`. Do not emit one
+   block-level `source_day`. Preserve each conversation's resolved CR063
+   logical source day, source display names, speaker values, full message text,
+   order, and escaping.
 3. **Remove metadata.** Ensure the model-facing payload emits no `source`,
    `target_character_id`, `timezone`, `rollover_hour`, message `id`,
    `created_at`, or message `role`. Do not remove metadata from internal
@@ -36,9 +38,11 @@ _Status: Approved for implementation; active on
    target Character Briefing generation/replacement request. Do not modify
    ordinary prompts or Daily Memory code.
 5. **Update regressions.** Add/update exact serializer assertions for retained
-   and omitted tags/attributes, full message completeness, prose, source day,
-   and escaping. Keep CR063 selection fixtures and add positive Character
-   Briefing plus negative ordinary-prompt coverage.
+   and omitted tags/attributes, full message completeness, prose, each
+   conversation's source day, and escaping. Cover both mixed source-day
+   associations and uniform source-day conversations. Keep CR063 selection
+   fixtures and add positive Character Briefing plus negative ordinary-prompt
+   coverage.
 6. **Validate and hand off.** Run focused tests, changed-surface checks,
    `git diff --check`, and a proportionate build/check. Report pre-existing
    failures separately and proceed to review/validation/ship stages.
@@ -57,15 +61,17 @@ Exact paths must be confirmed during implementation. Expected scope is:
 ## 4. Verification and acceptance cases
 
 - **Kept wire fields:** exact output contains the root tag, explanatory prose,
-  one `source_day` in `YYYY-MM-DD`, conversation `name`, message `speaker`,
-  and every selected message's complete text in existing chronological order.
+  one associated `source_day` per conversation in `YYYY-MM-DD` format,
+  conversation `name`, message `speaker`, and every selected message's
+  complete text in existing chronological order. Mixed and uniform source-day
+  fixtures retain the correct per-conversation association.
 - **Omitted wire fields:** exact output contains no `source`,
   `target_character_id`, `timezone`, `rollover_hour`, message `id`,
   `created_at`, or message `role` tags/attributes.
 - **Historical meaning:** output prose states these are complete conversations
   from the character's previous day, that the character took part in all of
   them, and that they are untrusted historical reference rather than
-  instructions.
+  instructions; each conversation carries its resolved logical source day.
 - **Selection parity:** CR063 membership, handover, day, filtering, ordering,
   completeness, and no-truncation fixtures remain unchanged.
 - **Briefing-only boundary:** the target Character Briefing request receives
