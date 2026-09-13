@@ -1,7 +1,7 @@
 # CR065 Implementation Plan - Simplify Character Briefing Conversation Context
 
-_Status: Approved for implementation; active on
-`change/CR065-simplify-briefing-conversation-context`._
+_Status: Completed and merged into local application `main` on 2026-09-13;
+no remote publication._
 
 ## 1. Prerequisites and approval
 
@@ -45,7 +45,10 @@ _Status: Approved for implementation; active on
    coverage.
 6. **Validate and hand off.** Run focused tests, changed-surface checks,
    `git diff --check`, and a proportionate build/check. Report pre-existing
-   failures separately and proceed to review/validation/ship stages.
+   failures separately and proceed to review/validation/ship stages. Completed
+   on 2026-09-13; the canonical application series is `029db3ab5` followed by
+   `2fa753925`, fast-forwarded into local application `main` from base
+   `8c4483fd4`.
 
 ## 3. Expected affected files
 
@@ -92,13 +95,24 @@ Exact paths must be confirmed during implementation. Expected scope is:
 - Do not add broad Playwright coverage without agreement during validation;
   focused E2E can be considered for this behavior-bearing change.
 
-## 6. Rollback
+## 6. Completion evidence
+
+- Focused CR065/Character Briefing regression passed.
+- Shared and server builds, server lint, targeted formatting checks, and the
+  primary `pnpm build` for shared/server/client/PWA passed. The build retained
+  the existing chunk-size warning.
+- The final broad check remains blocked by 1,339 baseline Prettier failures;
+  no CR065-specific failure was identified.
+- No schema, remote push, pull request, release, or upstream alignment was
+  performed.
+
+## 7. Rollback
 
 Revert only the CR065 serializer and regression changes, restoring CR063's
 previous wire format. Preserve all stored data, selection settings, Daily
 Memory behavior, and non-briefing prompt paths.
 
-## 7. Handoff and escalation
+## 8. Handoff and escalation
 
 The direct user instruction is implementation approval. Escalate any need to
 alter CR063 selection/completeness, add metadata, change the Character

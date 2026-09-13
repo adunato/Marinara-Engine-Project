@@ -1,7 +1,7 @@
 # CR065 - Simplify Character Briefing Conversation Context
 
-_Status: Approved for implementation; direct user authorization received on
-2026-09-13. Implementation is active._
+_Status: Completed and merged into local application `main` on 2026-09-13;
+no remote publication._
 
 ## 1. Problem
 
@@ -52,11 +52,13 @@ message speaker, and message text.
   provides the existing selector, complete preceding-day message set, and
   Character Briefing-only integration seam. CR065 changes serialization only.
 
-Application implementation starts from the current nested application `main`
-with the CR063 behavior present. The planned application branch is
-`change/CR065-simplify-briefing-conversation-context`. Parent documentation is
-maintained here; application work requires the dedicated nested worktree
-workflow.
+Application implementation started from nested application `main` with the
+CR063 behavior present, on
+`change/CR065-simplify-briefing-conversation-context`. The canonical application
+series is `029db3ab5` (compact formatter) followed by `2fa753925` (per-
+conversation source day), based on `8c4483fd4`; the series was fast-forwarded
+into local application `main` at `2fa753925`. Parent documentation is
+maintained here; no remote branch, PR, or release was changed.
 
 ## 5. Proposed solution
 
@@ -135,8 +137,11 @@ fields should be added by this CR.
   Conversation, Roleplay, Game, regeneration, impersonation, and other prompt
   tests assert it is absent.
 - Existing CR063 selection/completeness regressions remain green.
-- Run focused checks, changed-surface type/lint checks as applicable, and
-  `git diff --check`; record unrelated pre-existing failures separately.
+- Focused regression, shared/server builds, server lint, and targeted
+  formatting checks passed; the primary `pnpm build` passed for shared, server,
+  client, and PWA (with the existing chunk-size warning).
+- The final broad check remains blocked by the baseline's 1,339 pre-existing
+  Prettier failures; this is unrelated to CR065.
 
 ## 9. Rollback
 
@@ -147,6 +152,7 @@ selection logic, or any other prompt path.
 ## 10. Approval and handoff
 
 The user's direct instruction to update the documentation and proceed with the
-fix supplies approval; no additional design decision is required. The
-implementation worker must report any conflict with CR063's selector,
-completeness, or Character Briefing-only boundary instead of expanding scope.
+fix supplied approval. Implementation and validation completed without a
+conflict with CR063's selector, completeness, or Character Briefing-only
+boundary. The canonical series is ready for future replay under
+`ALIGNMENT.md`.
