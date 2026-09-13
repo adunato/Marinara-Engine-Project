@@ -2,62 +2,52 @@
 
 _Status: Proposed; Planning; implementation approval pending._
 
-## 1. Prerequisites and approval gates
+## 1. Prerequisites and approval gate
 
 - Use local nested application `main`, which contains CR059 and CR062, and
   create `change/CR063-character-briefing-and-automatic-shared-conversation-context`
-  only after the HLD gates are approved.
-- Read application contribution guidance and, before client edits, read
+  only after the Character Briefing-only scope and CR059 selector/formatter
+  reuse or extraction seam are approved.
+- Read application contribution guidance and, before the client edit, read
   `Marinara-Engine/packages/client/.instructions.md`.
-- Inspect the current CR059 source compiler/context seams, the CR062 briefing
-  editor, and every route in the HLD matrix before selecting final files.
-- Obtain explicit approval for: (a) the last completed logical-day interval,
-  request reference instant, and chatless Briefing timezone/fallback; (b) the
-  exact total message/token caps, deterministic truncation policy, and
-  diagnostics path; and (c) the shared insertion seam and route/nested-prompt
-  coverage.
-- Confirm that no implementation changes the Daily Memory retrieval/tool
-  contract from CR042/CR047/CR058.
+- Inspect the current CR059 selector/formatter and CR062 Character Briefing
+  generation/replacement prompt assembly before selecting final files.
+- Confirm that no implementation changes Conversation, Roleplay, Game,
+  regeneration, impersonation, other model prompt paths, or Daily Memory
+  services/tools/retrieval/injection.
 
 ## 2. Atomic implementation tasks
 
 1. **Briefing editor layout.** Change the existing latest-briefing textarea
    default from eight to sixteen rows. Preserve controlled state, Save,
    Generate pre-save, toggle, localization, and multiline behavior.
-2. **Character/source resolution.** Inventory existing generation request
-   contracts and resolve concrete target/responding character IDs. Reuse the
-   `chats.characterIds` membership and current ownership/access boundary.
-   Exclude the current chat for chat-bound routes; permit chatless internal
-   Character Briefing with its target character; skip requests without a
-   character ID. Deduplicate source Conversations and target associations.
-3. **Logical-day selector.** Reuse CR059's source-local timezone and rollover
-   calculation with the approved last-day reference semantics. Filter hidden,
-   empty, and unsupported-role records; retain user, assistant, and narrator
-   messages; order by `createdAt,id`; skip unavailable sources non-fatally.
-4. **Tagged compiler.** Extend or factor one shared compiler/formatter for
-   XML, Markdown, and plain text. Emit `<awareness>` and
-   `<source_conversation>`-equivalent records with source, source day,
-   message, role/speaker, and target-character attribution. Sanitize source
-   text and mark all content as untrusted historical reference material.
-5. **Size and diagnostics policy.** Apply the approved total message/token
-   limits at the shared compiler boundary. Truncate only at whole-message or
-   whole-source boundaries using the approved deterministic policy, preserving
-   `createdAt,id` order, and emit the approved safe omission diagnostics.
-6. **Route integration.** Attach the compiled block once to Conversation,
-   Roleplay, Game, regeneration, impersonation, and internal Character
-   Briefing model requests, including nested prompts. Use a request marker or
-   equivalent deduplication invariant where route-specific and common seams
-   both participate. Keep no-character generators out of scope.
-7. **Daily Memory compatibility.** Prove CR058 automatic Daily Memory and
-   the explicit `search_character_daily_memories` tool remain unchanged and
-   can coexist with the new Conversation block. Do not rename or repurpose
-   Daily Memory tags or retrieval settings.
-8. **Focused regressions.** Add/update server/shared/client tests for source
-   selection, time boundaries, filtering, attribution, prompt tags,
-   truncation/diagnostics, route coverage, no duplication, no-character
-   exclusion, chatless Briefing, textarea rows, and Daily Memory coexistence.
-9. **Validation and handoff.** Run focused checks, changed-surface lint/
-   typecheck, `git diff --check`, and proportionate build/check commands.
+2. **Character Briefing source selection.** In the Character Briefing
+   generation/replacement service, resolve the concrete target character ID and
+   reuse or extract CR059's authorized `chats.characterIds` membership and
+   preceding logical-day/handover/timezone selection. Filter hidden, empty, and
+   unsupported-role messages; retain user, assistant, and narrator messages;
+   order by `createdAt,id`; and deduplicate source Conversations. There is no
+   current chat in this request.
+3. **Tagged complete-context compiler.** Reuse or extract the CR059 formatter
+   to emit one sanitized XML/Markdown/plain-text-compatible untrusted block
+   with source Conversation, source day, message, role/speaker, and
+   target-character attribution. Include every eligible message in full; add
+   no CR063 size cap, token limit, truncation, or omission diagnostics.
+4. **Briefing prompt integration.** Use the existing LLM request mechanism that
+   generates or replaces the specific Character Briefing section. Attach the
+   compiled block only at that Character Briefing service prompt assembly seam,
+   at most once, and leave every other prompt assembler unchanged.
+5. **Focused regressions.** Add/update server/shared/client tests for textarea
+   rows, source membership and authorization, established logical-day and
+   timezone/handover boundaries, filtering, deterministic ordering,
+   deduplication, attribution, complete untruncated inclusion, sanitization,
+   one-block insertion, no-target behavior, and unavailable sources.
+6. **Prompt-boundary regressions.** Prove Character Briefing generation and
+   replacement receive the new block, while Conversation, Roleplay, Game,
+   regeneration, impersonation, and other model requests do not. Verify CR059
+   and CR058 behavior remains unchanged.
+7. **Validation and handoff.** Run focused checks, changed-surface
+   lint/typecheck, `git diff --check`, and proportionate build/check commands.
    Decide with the user whether focused CR063 Playwright E2E is needed, then
    proceed through independent review, validation, ship, and tracker update.
 
@@ -69,39 +59,40 @@ surfaces are:
 - `packages/client/src/components/characters/CharacterBriefingTab.tsx` and
   any existing Character Briefing localization/test files for the sixteen-row
   default.
-- The existing CR059 current-day source selector/compiler and its shared
-  prompt-formatting module(s), likely under
+- The existing CR059 Conversation selector/formatter and the Character
+  Briefing service prompt-assembly module(s), likely under
   `packages/server/src/services/generation/`.
-- Existing Conversation, Roleplay, Game, regeneration, impersonation, and
-  Character Briefing generation route/context adapters, only where the route
-  matrix requires a distinct insertion seam.
-- Shared request/context types or schemas only if needed to carry target
-  character IDs, source metadata, caps, or diagnostics.
-- Focused server/shared/client regression surfaces; optional E2E files belong
-  under `tests/e2e/specs/change-requests/CR063/` only after agreement.
+- Focused server/shared/client regression surfaces for the selector, formatter,
+  Character Briefing request, and prompt-boundary cases.
+- Optional E2E files belong under
+  `tests/e2e/specs/change-requests/CR063/` only after agreement.
 
-No Daily Memory service/tool, provider settings, unrelated persistence,
-release metadata, or broad database module should change.
+No Conversation, Roleplay, Game, regeneration, impersonation, generic prompt,
+Daily Memory service/tool, provider settings, unrelated persistence, release
+metadata, or broad database module should change.
 
 ## 4. Verification and acceptance cases
 
 - **Layout:** the textarea renders with sixteen default rows; Save, Generate,
   toggle, and multiline content remain unchanged.
 - **Selection/privacy:** only authorized Conversations whose
-  `chats.characterIds` contains a concrete target character are selected;
-  current chat is excluded; chatless Character Briefing includes sources;
-  no-character generators receive none.
-- **Day/filtering:** the approved source-local logical-day window is applied;
-  hidden/empty/unsupported messages are excluded; user/assistant/narrator
-  messages sort by `createdAt,id`; missing/inaccessible sources do not fail
-  generation.
-- **Prompt contract:** each approved model request has at most one tagged,
-  sanitized, untrusted block containing source/day/message/role/speaker and
-  target-character attribution, in the active wrap format.
-- **Overflow:** exact approved message/token caps and deterministic
-  whole-message/source truncation produce stable output and safe diagnostics.
-- **Compatibility:** CR058 automatic Daily Memory and the explicit memory
-  tool remain independently available and unchanged in the same generation.
+  `chats.characterIds` contains the concrete briefing target character are
+  selected; source IDs are deduplicated; no-target requests receive none; and
+  unavailable/inaccessible sources do not fail generation.
+- **Day/filtering:** the established preceding logical-day/handover and
+  source-timezone window is applied; hidden/empty/unsupported messages are
+  excluded; user/assistant/narrator messages sort by `createdAt,id`.
+- **Briefing prompt contract:** the specific Character Briefing
+  generation/replacement request has at most one tagged, sanitized, untrusted
+  block containing complete source/day/message/role/speaker and
+  target-character attribution in the active wrap format.
+- **Completeness:** all eligible message text is present in full; no CR063
+  size cap, token limit, truncation, or omission diagnostic changes the
+  request.
+- **Prompt boundary:** Conversation, Roleplay, Game, regeneration,
+  impersonation, and other non-briefing model requests contain no CR063 block.
+- **Compatibility:** CR059 awareness and CR058 Daily Memory retrieval,
+  injection, and explicit memory-tool behavior remain unchanged.
 - **Integrity:** focused tests, changed-surface lint/typecheck, `git
   diff --check`, and the proportionate app check/build pass, with any
   pre-existing repository failures recorded rather than attributed to CR063.
@@ -110,13 +101,14 @@ release metadata, or broad database module should change.
 
 Revert the focused CR063 application commit(s), retire its temporary worktree,
 and leave all source Conversations, Character Briefings, and Daily Memory
-records intact. The briefing layout can be reverted independently. No
-destructive data migration is authorized.
+records intact. The textarea layout can be reverted independently. Rollback
+must not modify Daily Memory services, tools, retrieval, injection, or other
+non-briefing prompt paths. No destructive data migration is authorized.
 
 ## 6. Approval status and handoff
 
 This plan is documentation-only and remains **Proposed; Planning**. No
 application worktree, product-code implementation, push, or release is
-authorized until the three HLD approval gates are resolved. After approval,
-the worker must report any material conflict with CR059/CR062 seams before
-expanding scope.
+authorized until the Character Briefing-only scope and CR059 reuse/extraction
+seam are approved. After approval, the worker must report any material
+conflict with CR059/CR062 seams before expanding scope.
