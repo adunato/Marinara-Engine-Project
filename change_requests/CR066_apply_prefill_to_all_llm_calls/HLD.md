@@ -1,6 +1,6 @@
 # CR066 - Apply Prefill to All LLM Calls
 
-_Status: Intake. Planning required._
+_Status: HLD approved; planning complete; implementation-ready._
 
 ## 1. Problem
 
@@ -16,12 +16,12 @@ application's LLM requests.
 
 - Add a connection setting checkbox labeled exactly **Apply to all LLM calls**.
 - When enabled, apply the configured Assistant Prefill and Assistant
-  Reasoning Prefill to every supported chat/completion LLM call made through
-  that connection.
+  Reasoning Prefill to every compatible registry-routed `chat` and
+  `chatComplete` LLM call made through that connection.
 - Include the setting's behavior in the main conversation path and in other
-  connection-backed generation workflows, including scene planning, scene
-  auto-summary, Character Briefing formation, daily character-memory
-  formation, and other compatible calls.
+  connection-backed generation workflows, including `/scene` plan/conclude
+  calls and automatic scene summary, Character Briefing formation, daily
+  character-memory formation, and every other compatible message call.
 - Keep the behavior connection-scoped and disabled when the checkbox is off.
 - Preserve the existing prefill values, trailing assistant-continuation
   semantics, and provider-specific request serialization while extending the
@@ -54,8 +54,8 @@ application's LLM requests.
 
 ## 4. Base and branch intent
 
-- Application base: nested application `main` at intake time; planning must
-  re-confirm the base before implementation.
+- Application base: nested application `main`; implementation must re-confirm
+  the exact base before creating its worktree.
 - Planned application branch: `change/CR066-apply-prefill-to-all-llm-calls`.
 - Parent CR documentation remains in this repository. Implementation, if
   approved, must use a dedicated nested application worktree.
@@ -63,20 +63,48 @@ application's LLM requests.
 
 ## 5. Proposed solution
 
+The current shared boundary is
+`Marinara-Engine/packages/server/src/services/llm/connection-default-provider.ts`,
+created by `withConnectionDefaultParameters` in
+`packages/server/src/services/llm/provider-registry.ts`. It currently binds
+connection custom parameters only, and the main generation route separately
+appends a final partial assistant message in
+`packages/server/src/routes/generate/generate-route-utils.ts`.
+
 Add a persisted connection-level boolean represented in the UI by the exact
-label **Apply to all LLM calls**. When true, the shared connection/provider
-request boundary should augment each supported chat/completion request with
-the configured Assistant Prefill and Assistant Reasoning Prefill using the
-same trailing partial assistant-message contract currently used by the main
-generation path. The centralized boundary must operate after a workflow has
-assembled its messages and before the concrete provider serializes them.
+label **Apply to all LLM calls**. Store it alongside the existing prefill
+values in the `defaultParameters` JSON object; an absent key is `false`, so
+existing records need no database migration. The existing connection-default
+save endpoint and editor must preserve this root object even when no numeric
+custom default is enabled.
+
+When true, `ConnectionDefaultProvider` augments every compatible
+registry-routed `chat` and `chatComplete` request with the configured Assistant
+Prefill and Assistant Reasoning Prefill using the same trailing partial
+assistant-message contract currently used by the main generation path. This
+covers main generation, `/scene` plan/conclude and automatic-summary calls,
+Character Briefing formation, daily character-memory formation, and other
+message calls that use the registry boundary. The centralized boundary
+operates after a workflow has assembled its messages and before the concrete
+provider serializes them. It must be instantiated even when custom parameters
+are empty. Non-message APIs, including `embed`, are excluded only for the
+technical reason that they have no assistant-message payload surface and must
+remain untouched.
+
+The existing main-generation injection must be removed or coordinated with the
+shared helper so an enabled request receives one continuation and disabled
+behavior remains unchanged. Existing impersonation, Gemini regeneration,
+empty-value, output-prefix accounting, and provider-capability rules remain
+explicit and tested. Provider serializers retain responsibility for converting
+the internal assistant turn to OpenAI-compatible, Anthropic, Google,
+subscription, or other provider payloads.
 
 The implementation plan must verify the complete set of connection-backed
 chat/completion entry points and the provider formats/capabilities involved.
-The setting must reach scene planning and scene auto-summary, Character
-Briefing formation, daily character-memory formation, main conversation
-generation, and any other compatible request that passes through the shared
-interface. Non-chat APIs remain outside the behavior only because they do not
+The setting must reach `/scene` plan/conclude and automatic-summary calls,
+Character Briefing formation, daily character-memory formation, main
+conversation generation, and any other compatible registry-routed message
+request. Non-message APIs remain outside the behavior only because they do not
 have an assistant-message payload surface.
 
 ## 6. Invariants and acceptance expectations
@@ -88,9 +116,9 @@ have an assistant-message payload surface.
   the configured connection receives the configured Assistant Prefill and,
   where configured and representable by the provider, Assistant Reasoning
   Prefill.
-- Enabled behavior includes main conversation generation, `/scene` planning,
-  `/scene` automatic summary, Character Briefing formation, daily
-  character-memory formation, and other compatible connection-backed calls.
+- Enabled behavior includes main conversation generation, `/scene` plan/conclude
+  and automatic summary, Character Briefing formation, daily character-memory
+  formation, and other compatible registry-routed message calls.
 - Prefill is applied centrally and at most once per request, after the
   workflow's assembled messages and before provider-specific serialization.
 - Existing trailing assistant continuation and reasoning metadata semantics
@@ -103,18 +131,19 @@ have an assistant-message payload surface.
 ## 7. Risks and planning questions
 
 - **Incomplete central coverage:** some internal calls may bypass the current
-  wrapper. Planning must inventory all chat/completion interfaces and either
-  route them through the shared boundary or document an actual interface
-  exception.
+  wrapper. Inventory all message-call sites and either route them through the
+  shared boundary or document a concrete interface limitation. Named scene,
+  briefing, and memory workflows must not be excluded.
 - **Provider payload differences:** planning must confirm how visible and
   reasoning prefills serialize for every supported provider and preserve the
   current capability behavior.
 - **Structured/background request contracts:** enabled behavior is explicitly
   intended for these calls; focused tests must confirm their expected output
   contracts remain valid with the configured continuation payload.
-- **Persistence compatibility:** planning must identify the connection schema,
-  defaults, API payloads, and client controls needed to preserve the setting
-  across reloads and existing connections.
+- **Persistence compatibility:** the current connection defaults are stored in
+  the file-backed JSON `defaultParameters` field. Verify the shared parser,
+  existing save endpoint, editor state, and export/import behavior preserve the
+  new boolean and prefill values without a schema migration.
 
 ## 8. Validation expectations
 
@@ -127,9 +156,12 @@ have an assistant-message payload surface.
   formation, and at least one additional compatible call.
 - Provider payload tests verify the resulting assistant continuation and
   reasoning metadata for supported provider formats.
-- Run proportionate typecheck/lint/build validation and `git diff --check`;
-  database or E2E validation should be decided during planning based on the
-  persistence and behavior surfaces actually changed.
+- Run `pnpm build:shared`, focused server/shared regressions, changed-surface
+  typecheck/lint/build validation, and `git diff --check`; run the proportionate
+  `pnpm check` and report known baseline formatting failures separately.
+- `pnpm db:push` is not expected because persistence uses the existing
+  file-backed JSON field; implementation must confirm this. Focused Playwright
+  E2E coverage remains a Validation-stage decision requiring agreement.
 
 ## 9. Rollback
 
@@ -140,8 +172,11 @@ preserved.
 
 ## 10. Approval and handoff
 
-The user directly authorized creation of this change request and specified
-the exact checkbox label and broad all-compatible-LLM-call scope. This intake
-record does not claim design approval. Planning is required to verify the
-shared interface coverage, persistence contract, and provider serialization
-before implementation.
+The user directly authorized implementation and specified the exact checkbox
+label and broad all-compatible-LLM-call scope. That direct instruction is the
+HLD approval. Planning inspected the shared provider facade, registry binding,
+connection-default JSON/save path, connection editor, and current main-route
+prefill assembly. Implementation is ready on
+`change/CR066-apply-prefill-to-all-llm-calls`, subject to re-verifying nested
+`main` and creating the required dedicated application worktree. No remote
+push, PR, release, or history rewrite is authorized by this record.
