@@ -2,10 +2,12 @@
 
 ## Canonical application patch
 
-- Canonical commit: `36413001222bb44675d5d9e9f85d3f215cfbd80e`
-- Base before integration: `2fa753925452d1878f4cedfa2525cf980c15951f`
+- Candidate commit: `84608717e06f9a62fe2c1e9ffb50dd3e5a0674a7`
+- Source application commit: `36413001222bb44675d5d9e9f85d3f215cfbd80e`
+- Base before source integration: `2fa753925452d1878f4cedfa2525cf980c15951f`
 - Destination: local nested fork `Marinara-Engine/main`
-- Integration method: linear fast-forward
+- Integration method: included in the final linear housekeeping replay;
+  local nested `main` is `641bd83f530cdba5dd894ed6e7797d65f76670cf`.
 
 ## Replay contract
 

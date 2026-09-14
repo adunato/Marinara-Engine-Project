@@ -2,7 +2,7 @@
 
 ## Canonical unit
 
-- Candidate commit: `cfb0b4c6dd7dc8d41738c765f6d31995adb3085b`.
+- Candidate commit: `a29b312263f873cc68c5b660e58859fe66fcb783`.
 - Source commit: `480cd8bacb36da22b920b2d767677f0e4442de03`.
 - Baseline: `1a299369ac7025028c3ce1b80cc59f47b7b0691b`.
 - Dependencies: compatible with the assembled staging tree; no product CR

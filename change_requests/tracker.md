@@ -12,8 +12,16 @@ Last updated: 2026-09-14
 - The replaced Adunato tips are retained locally as annotated tags `archive/2026-07-30/remote/origin-upstream-main-before-alignment` and `archive/2026-07-30/remote/origin-main-before-alignment`.
 - The completed CR017 through CR032 branch chain is retained by annotated tag `archive/2026-08-04/main-before-cr-branch-cleanup`.
 - Adunato `origin/upstream-main` was last advanced to upstream release commit `b50a007e6` on 2026-08-14; it has not yet caught up to current Pasta-Devs `main`.
-- On 2026-09-11, local nested application `main` was replaced with the validated 20-unit housekeeping replay at `1bf28cd145bb670cec1a48ed68e46827135a6821`, based on housekeeping baseline `1a299369ac7025028c3ce1b80cc59f47b7b0691b` and final tree `93646152`.
-- Archive tag `archive/2026-09-11/main-before-recent-cr-pack` preserves prior local tip `500ec620`; `archive/2026-09-11/main-before-cr055-fold` preserves `7b016a0f`; `archive/2026-09-11/main-before-cr050-fold` preserves `cbf6a09d`; `archive/2026-09-11/main-before-housekeeping` preserves `c7f043109`. This replacement was local only: Adunato `origin/main` remains `c7f043109` and local `upstream-main` remains `1a299369a`; no remote history was changed.
+- On 2026-09-14, local nested application `main` was replaced with the
+  validated 28-unit housekeeping replay at
+  `641bd83f530cdba5dd894ed6e7797d65f76670cf`, based on housekeeping baseline
+  `1a299369ac7025028c3ce1b80cc59f47b7b0691b` and final tree
+  `98e860e8d8fb7baecd6563754dfeed2da355eeb6`. The retained candidate branch
+  is `housekeep/2026-09-14-bee53d2`; its replay contract includes CR062–CR066
+  and provisional source units `29dd90bbd` and `0c5291df3`.
+- Archive tag `archive/2026-09-14/main-before-housekeeping` preserves prior
+  local tip `bee53d2d903c6a70ea2e590fb1db46e35b6df175`. This replacement was
+  local only: no remote history was changed and no push occurred.
 
 ## Documentation Notes
 

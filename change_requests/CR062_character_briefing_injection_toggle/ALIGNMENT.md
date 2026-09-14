@@ -2,12 +2,14 @@
 
 ## Canonical unit
 
-- Canonical application commit: `4f8bb0265734728df558a62b62fa847f45ce4e01`
+- Canonical candidate commit: `a2ded2ed2f9978ba18d886a068d8416bcde076fb`.
+- Source application commit: `4f8bb0265734728df558a62b62fa847f45ce4e01`
   (`feat(CR062): add editable briefing injection toggle`).
-- Application base: nested fork `main` at `0c5291df3`.
-- Local integration: fast-forwarded nested application `main` from
-  `0c5291df3` to `4f8bb026`; the feature branch was retired after integration.
-  No remote publication, pull request, or release was performed.
+- Housekeeping replay baseline: provisional roleplay emotion-handoff candidate
+  `f54b2b6c1cf6601d2342614712ce9c195f50dea4` (source `0c5291df3`).
+- Local integration: included in final candidate/local nested `main`
+  `641bd83f530cdba5dd894ed6e7797d65f76670cf`; no remote publication, pull
+  request, or release was performed.
 - Dependencies and replay order: replay after CR044 and CR056, preserving
   their Character Briefing authoring and Conversation/Roleplay injection
   seams. No additional CR062 dependency is required.

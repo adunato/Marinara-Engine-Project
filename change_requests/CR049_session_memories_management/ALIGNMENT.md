@@ -2,7 +2,7 @@
 
 ## Canonical unit
 
-- Candidate commit: `ece7ab21e62af172e35bf9a7b59a9b16404b1139`.
+- Candidate commit: `28a5965c3f6f77d69b23716e7c96f044078cfe9a`.
 - Source commit: `ab017e344e0428f9a8c9d90b1d0c18632becf6ad`.
 - Baseline: `1a299369ac7025028c3ce1b80cc59f47b7b0691b`.
 - Dependencies: none; replayed after the shared compatibility unit in the

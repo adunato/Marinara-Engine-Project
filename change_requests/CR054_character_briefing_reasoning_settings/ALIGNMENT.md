@@ -2,7 +2,7 @@
 
 ## Canonical unit
 
-- Candidate commit: `d651b54b86c07c6578f2aef16d4e36f26063b4c4`.
+- Candidate commit: `384fa1dde8bca3c0d7333d503d32dd8c8ec840cf`.
 - Source commits: `e1fa68f9dd29f64e5d77286a49c1ec5e8a5b6de2`, `899d61a51`;
   includes the folded CR055 finalization regression.
 - Baseline: `1a299369ac7025028c3ce1b80cc59f47b7b0691b`.

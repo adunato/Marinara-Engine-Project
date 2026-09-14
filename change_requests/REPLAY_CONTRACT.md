@@ -8,41 +8,49 @@ contracts.
 ## Fixed evidence
 
 - Housekeeping baseline: `1a299369ac7025028c3ce1b80cc59f47b7b0691b`.
-- Final local fork `main`: `1bf28cd145bb670cec1a48ed68e46827135a6821`.
-- Reconstructed candidate: `housekeep/2026-09-11-recent-crs-packed` at
-  `1bf28cd145bb670cec1a48ed68e46827135a6821`.
+- Final local fork `main`: `641bd83f530cdba5dd894ed6e7797d65f76670cf`.
+- Reconstructed candidate: `housekeep/2026-09-14-bee53d2` at
+  `641bd83f530cdba5dd894ed6e7797d65f76670cf`.
 - Candidate and source final trees are identical at
-  `ea8d6b2f1e06fa3b46dc7191e1aa70e355ad8d72`.
+  `98e860e8d8fb7baecd6563754dfeed2da355eeb6`.
 
 ## Exact candidate replay order
 
 Starting at the fixed baseline, replay these candidate commits in order:
 
-1. CR027 — `ce5a48d1aede285ecc72629cf254f99e3ffb67cb` (source `80f688df2`).
-2. CR042 — `2cb6113206b4ccd41f33fa76505eaadda2915a56` (source `4ef545309`, `02a92c9c3`, `faa48ffc0`,
+1. CR027 — `444dd12de7bad928d700e00242ec299de687cc69` (source `80f688df2`).
+2. CR042 — `344e4b51b4c68fe5720722ff16823fb026e4aeb7` (source `4ef545309`, `02a92c9c3`, `faa48ffc0`,
    `be9f92b91`, `49ddc81ef`, `71e9204b5`; folded `024da2b29`).
-3. CR044 + folded CR050 correction — `efb8c56b173502f256393897bf1d21eb1bb4722c` (source `564147a4a`, `9f9d5041f`, `736e9873b`,
+3. CR044 + folded CR050 correction — `6d3e748ab4890d54379e91a9614b3ceaf7fead74` (source `564147a4a`, `9f9d5041f`, `736e9873b`,
    `b1316bd71`, `2d43e0410`; includes the CR050 regression).
-4. CR045 — `add0413fc709656e8cc4e746871a50633bcec627` (source `e01207c0f`, `2e9506b5e`; folded
+4. CR045 — `ab056c1bf488e61edacf7e038c1323612e44eb73` (source `e01207c0f`, `2e9506b5e`; folded
    `cac782f1b`, `46c3eeacc`, `95f12b8da`, `29edd141d`).
-5. CR046 — `21be8da1a22ba0117d9451ec41afc786da14a0d7` (source `2c43888de`).
-6. CR047 — `13e28d83817c6326f6173b9a9dd7d5ac3e8797c1` (source `f6d017398`, `934e07d6d`).
-7. CR048 — `cfb0b4c6dd7dc8d41738c765f6d31995adb3085b` (source `480cd8bac`).
-8. Shared server/staging prerequisites — `29dd90bbd1b458463dfdea2372c7fcdbc4d35139` (source
+5. CR046 — `b34e8be176e5c9509985f2a8f8b74570cef79ab4` (source `2c43888de`).
+6. CR047 — `cdeab33bc3079a8839c7feb099b7117e9881ccb6` (source `f6d017398`, `934e07d6d`).
+7. CR048 — `a29b312263f873cc68c5b660e58859fe66fcb783` (source `480cd8bac`).
+8. Shared server/staging prerequisites — `83f19cbd0b3866a34b02ce22b625f8502612e689` (source
    `15f69a1af`, `9ccba44d1`, `2a3ea0d78`, `70e7027d2`, `a8cf3c041`,
    `3641ad505`, `37380e525`; provisional ownership).
-9. CR051 — `64277f56e7002bf1483dc7087151aac4d8efea96` (source `c0b4317f8`).
-10. CR049 — `ece7ab21e62af172e35bf9a7b59a9b16404b1139` (source `ab017e344`).
-11. CR052 — `da0524bf9912ccff360da0ebc8e942979a6369f8` (source `9605197c9`, `38cc138ab`).
-12. CR053 — `b2a4cb3004fd8b2d7d5d8b821417eedb2da67a4a` (source `5f0ab6499`, `fcaafd818`).
-13. CR054 + folded CR055 finalization follow-up — `d651b54b86c07c6578f2aef16d4e36f26063b4c4` (source `e1fa68f9d`, `899d61a51`; includes the finalization regression).
-14. CR057 — `e090db1fa66af3c3d7bb098916c21fd290dca108` (source `a6886412c`).
-15. CR056 — `979b2fbec10d7f999e5b8300a7f5631473adfd57` (source `c1930c34b`).
-16. CR058 — `2e89a3c70ad0354276b5c7a1bca6993bbc53e3dc` (source `b392527a0`).
-17. CR059 (feature) — `b4ffacb4f1a77424e8c00adff18890fafd882d62` (source feature `6aab3ccc0`; folded atomic-overflow diagnostic fix `3d43fa89e`).
-18. CR059 (ordered replay/source-context safety follow-up) — `7f8a8edefe5f2dd6a2dd7adc1829918bc70ca6da` (source `a4ae30e18`).
-19. CR060 — `3f34dd0c99a5e65bf26d6bd265ed6cc2efbe527b` (source `367626d4123bad18d46199863a1ab7e95bf33696`; integration merge `c9cff9edd` omitted).
-20. CR061 — `1bf28cd145bb670cec1a48ed68e46827135a6821` (source `500ec620e0b44a406ba5f55b1dec872cc78f9b41`).
+9. CR051 — `0c7beb358e207a4866207ffe032fd5b930147281` (source `c0b4317f8`).
+10. CR049 — `28a5965c3f6f77d69b23716e7c96f044078cfe9a` (source `ab017e344`).
+11. CR052 — `8be11a66b5b1a7f90e8b670512b19319a151422c` (source `9605197c9`, `38cc138ab`).
+12. CR053 — `8b5850450948efd580a838febf6056dcbeede744` (source `5f0ab6499`, `fcaafd818`).
+13. CR054 + folded CR055 finalization follow-up — `384fa1dde8bca3c0d7333d503d32dd8c8ec840cf` (source `e1fa68f9d`, `899d61a51`; includes the finalization regression).
+14. CR057 — `030f3d4902e314e6de5ba1858679361b0a4f5197` (source `a6886412c`).
+15. CR056 — `64f15c3420038a2acbf4edb6562f04fdb2896ae2` (source `c1930c34b`).
+16. CR058 — `a410b143663c42df72eb22c9a08bab89f4e1c295` (source `b392527a0`).
+17. CR059 (feature) — `c7b04a0bb7d147cd8e32437da1925558945fdf93` (source feature `6aab3ccc0`; folded atomic-overflow diagnostic fix `3d43fa89e`).
+18. CR059 (ordered replay/source-context safety follow-up) — `94427256ae4db93bd4046ad4256edbb95c90a9a2` (source `a4ae30e18`).
+19. CR060 — `96b1a1abebcd00f6867584f905d8f147e6c16d5b` (source `367626d4123bad18d46199863a1ab7e95bf33696`; integration merge `c9cff9edd` omitted).
+20. CR061 — `be3335944ef7e43a65891207e9fd5d28a870fd39` (source `500ec620e0b44a406ba5f55b1dec872cc78f9b41`).
+21. Provisional roleplay emotion-handoff repair — `f54b2b6c1cf6601d2342614712ce9c195f50dea4` (source `0c5291df3`; no CR owner established).
+22. CR062 — `a2ded2ed2f9978ba18d886a068d8416bcde076fb` (source `4f8bb0265`).
+23. CR063 — `a31e0cb6788a2d052ba800fd8f1595a3777fb56e` (source `9ab666412`).
+24. CR063 start-marker follow-up — `e6e396a6db396de5f88281528b9c90516ded5852` (source `8c4483fd4`).
+25. CR065 — `0fef5bfc700f8be7a7f57e54da4679bfc02438d2` (source `029db3ab5`).
+26. CR065 source-day follow-up — `61d47b53874fde223d03cb10969cf1fe347693fa` (source `2fa753925`).
+27. CR064 — `84608717e06f9a62fe2c1e9ffb50dd3e5a0674a7` (source `364130012`).
+28. CR066 — `641bd83f530cdba5dd894ed6e7797d65f76670cf` (source `bee53d2`; final pre-housekeeping main tip).
 
 The dependency constraints are: CR042 precedes CR044; CR044 precedes CR052,
 CR054, and CR056; CR052 precedes CR053; CR042 precedes CR047, which precedes
@@ -54,8 +62,11 @@ The replay order above is the proven candidate order, not numeric CR order.
 
 ## History classification and omissions
 
-The candidate folds fixup, review, debug, mechanical commits, the CR050
-correction, and the CR055 finalization follow-up into 20 linear units. The
+The candidate contains 28 linear replay units. It folds the CR050 correction
+and CR055 finalization follow-up into their owning contracts, while retaining
+the two provisional units (`29dd90bbd` shared server/staging prerequisites and
+`0c5291df3` roleplay emotion-handoff repair) because no safe CR owner was
+established. The
 original integration merges are not
 replayed as independent behavior: `187093fbc` (CR049), `c4fac6058` (CR052),
 `eb53f1a4d` (CR053), `ab286489a` (CR054), `c9cff9edd` (CR060), and the
@@ -81,12 +92,9 @@ that differs from the retained source mapping and is left unchanged.
 
 ## Validation and authority
 
-The 20-unit candidate was reconstructed from the fixed baseline, validated, and
+The 28-unit candidate was reconstructed from the fixed baseline, validated, and
 installed as local nested `main`; its final tree is
-`93646152`. Archive tag
-`archive/2026-09-11/main-before-recent-cr-pack` preserves `500ec620`; the earlier
-`archive/2026-09-11/main-before-cr055-fold` preserves `7b016a0f`; the earlier
-`archive/2026-09-11/main-before-cr050-fold` preserves `cbf6a09d`, and
-`archive/2026-09-11/main-before-housekeeping` preserves `c7f043109`. The
-remote `origin/main` remains `c7f043109` and `upstream-main` remains
-`1a299369a`; no push or remote update occurred.
+`98e860e8d8fb7baecd6563754dfeed2da355eeb6`. Archive tag
+`archive/2026-09-14/main-before-housekeeping` preserves `bee53d2d903c6a70ea2e590fb1db46e35b6df175`.
+The candidate branch remains retained. The remote `origin/main` and local
+`upstream-main` were not changed; no push or remote update occurred.

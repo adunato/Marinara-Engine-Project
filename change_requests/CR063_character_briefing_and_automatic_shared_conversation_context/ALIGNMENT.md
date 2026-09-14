@@ -2,14 +2,17 @@
 
 ## Canonical unit
 
-- Canonical application commits, in replay order:
-  `9ab6664121e149df76970b870eb6743546c0f1d1` (`feat(CR063): add briefing
-  conversation context`) and `8c4483fd4fc4df46214c8f7297214b04029c225d`
+- Canonical candidate commits, in replay order:
+  `a31e0cb6788a2d052ba800fd8f1595a3777fb56e` (`feat(CR063): add briefing
+  conversation context`) and `e6e396a6db396de5f88281528b9c90516ded5852`
   (`fix(CR063): honor briefing conversation start markers`).
-- Application base: nested fork `main` at
-  `4f8bb0265734728df558a62b62fa847f45ce4e01` (CR062).
-- Local integration: nested application `main` was fast-forwarded to
-  `8c4483fd4`. The CR worktree and branch were retired after integration.
+- Source application commits: `9ab6664121e149df76970b870eb6743546c0f1d1`
+  and `8c4483fd4fc4df46214c8f7297214b04029c225d`.
+- Application base: nested fork `main` at the CR062 candidate
+  `a2ded2ed2f9978ba18d886a068d8416bcde076fb`.
+- Local integration: included in final candidate/local nested `main`
+  `641bd83f530cdba5dd894ed6e7797d65f76670cf`. The CR worktree and branch
+  were retired after integration.
   No remote push, pull request, release, or upstream alignment was performed.
 - Dependencies and replay order: replay after CR059 and CR062, preserving the
   CR059 source-selection/handover semantics and CR062 Character Briefing

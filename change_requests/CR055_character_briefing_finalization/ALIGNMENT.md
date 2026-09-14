@@ -2,7 +2,7 @@
 
 ## Canonical unit
 
-- Candidate commit: `d651b54b86c07c6578f2aef16d4e36f26063b4c4` (folded into
+- Candidate commit: `384fa1dde8bca3c0d7333d503d32dd8c8ec840cf` (folded into
   CR054; not a separate replay unit).
 - Source commit: `899d61a512eff54643481daf6a986d6735005664`.
 - Baseline: `1a299369ac7025028c3ce1b80cc59f47b7b0691b`.

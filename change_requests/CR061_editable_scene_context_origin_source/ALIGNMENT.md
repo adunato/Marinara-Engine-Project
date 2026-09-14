@@ -2,12 +2,12 @@
 
 ## Canonical unit
 
-- Canonical candidate commit: `1bf28cd145bb670cec1a48ed68e46827135a6821`.
+- Canonical candidate commit: `be3335944ef7e43a65891207e9fd5d28a870fd39`.
 - Source application commit: `500ec620e0b44a406ba5f55b1dec872cc78f9b41`.
 - Housekeeping replay baseline: CR060 candidate commit
-  `3f34dd0c99a5e65bf26d6bd265ed6cc2efbe527b`.
-- Local integration: included in the final packed candidate/local nested
-  `main`; no remote publication.
+  `96b1a1abebcd00f6867584f905d8f147e6c16d5b`.
+- Local integration: included in final candidate/local nested `main`
+  `641bd83f530cdba5dd894ed6e7797d65f76670cf`; no remote publication.
 - Dependencies: CR059 and CR060. Replay after the CR059 source-relation and
   current-day context contracts and the CR060 Scene-create intent boundary.
 

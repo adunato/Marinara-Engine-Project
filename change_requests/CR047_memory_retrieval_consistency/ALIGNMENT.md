@@ -2,7 +2,7 @@
 
 ## Canonical unit
 
-- Candidate commit: `13e28d83817c6326f6173b9a9dd7d5ac3e8797c1`.
+- Candidate commit: `cdeab33bc3079a8839c7feb099b7117e9881ccb6`.
 - Source commits: `f6d017398`, `934e07d6d`.
 - Baseline: `1a299369ac7025028c3ce1b80cc59f47b7b0691b`.
 - Dependencies: CR042 and CR044; CR057 and CR058 depend on this unit.

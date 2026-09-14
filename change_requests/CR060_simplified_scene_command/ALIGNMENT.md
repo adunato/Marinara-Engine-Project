@@ -2,10 +2,10 @@
 
 ## Canonical unit
 
-- Canonical candidate commit: `3f34dd0c99a5e65bf26d6bd265ed6cc2efbe527b`.
+- Canonical candidate commit: `96b1a1abebcd00f6867584f905d8f147e6c16d5b`.
 - Source application commit: `367626d4123bad18d46199863a1ab7e95bf33696`.
 - Housekeeping replay baseline: CR059 candidate commit
-  `7f8a8edefe5f2dd6a2dd7adc1829918bc70ca6da`.
+  `94427256ae4db93bd4046ad4256edbb95c90a9a2`.
 - Dependencies: CR059; source integration merge `c9cff9edd` is omitted from
   replay because this candidate represents the canonical behavior directly.
 

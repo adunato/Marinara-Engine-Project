@@ -2,11 +2,13 @@
 
 ## Canonical application history
 
-- Base: `8c4483fd4`.
-- Ordered canonical commits: `029db3ab5` (compact Character Briefing
-  conversation formatter), then `2fa753925` (per-conversation `source_day`).
-- Integrated by fast-forward into local nested application `main`, ending at
-  `2fa753925`.
+- Candidate base: CR063 candidate `e6e396a6db396de5f88281528b9c90516ded5852`.
+- Ordered candidate commits: `0fef5bfc700f8be7a7f57e54da4679bfc02438d2` (compact
+  Character Briefing conversation formatter), then `61d47b53874fde223d03cb10969cf1fe347693fa`
+  (per-conversation `source_day`).
+- Source application commits: `029db3ab5` and `2fa753925`.
+- Integrated in the final linear housekeeping replay; local nested `main` is
+  `641bd83f530cdba5dd894ed6e7797d65f76670cf`.
 
 ## Replay constraints
 
