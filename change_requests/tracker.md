@@ -19,7 +19,9 @@ Last updated: 2026-09-22
   and clean-tree verification. The pre-alignment nested `main` is preserved by
   `archive/2026-09-22/main-before-alignment`; no remote ref or push changed.
 - The completed CR017 through CR032 branch chain is retained by annotated tag `archive/2026-08-04/main-before-cr-branch-cleanup`.
-- Adunato `origin/upstream-main` was last advanced to upstream release commit `b50a007e6` on 2026-08-14; it has not yet caught up to current Pasta-Devs `main`.
+- Historical note: before the 2026-09-22 fetch, Adunato `origin/upstream-main`
+  had been documented as last advanced to the upstream release line on
+  2026-08-14; its current exact tip is recorded above.
 - On 2026-09-14, local nested application `main` was replaced with the
   validated 28-unit housekeeping replay at
   `641bd83f530cdba5dd894ed6e7797d65f76670cf`, based on housekeeping baseline
