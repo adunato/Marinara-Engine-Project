@@ -1,41 +1,27 @@
 # CR065 Alignment Contract
 
-## Canonical application history
+## Retention decision
 
-- Candidate base: CR063 candidate `e6e396a6db396de5f88281528b9c90516ded5852`.
-- Ordered candidate commits: `0fef5bfc700f8be7a7f57e54da4679bfc02438d2` (compact
-  Character Briefing conversation formatter), then `61d47b53874fde223d03cb10969cf1fe347693fa`
-  (per-conversation `source_day`).
-- Source application commits: `029db3ab5` and `2fa753925`.
-- Integrated in the final linear housekeeping replay; local nested `main` is
-  `641bd83f530cdba5dd894ed6e7797d65f76670cf`.
+CR065 is historical evidence only and is intentionally omitted from the
+briefing-free candidate `housekeep/2026-09-22-6ac53cf8` at `8b21556e7`.
+Its application commits `029db3ab5` and `2fa753925` are not retained replay
+units because they only change Character Briefing conversation context and its
+source-day follow-up.
 
-## Replay constraints
+The candidate cleanup commit `79dfe1d0f` removes the CR065 formatter, context
+plumbing, source-day briefing path, and briefing-specific regressions. The
+generic CR059 cross-chat source-day behavior and CR064 daily-memory day
+grouping remain retained independently.
 
-- Replay after CR063, preserving CR063's conversation selection, participation
-  boundary, preceding logical-day resolution, chronological ordering,
-  completeness, and no-truncation behavior.
-- Keep the change limited to the Character Briefing generation/replacement
-  serializer and its regressions. Do not alter ordinary Conversation, Roleplay,
-  Game, regeneration, impersonation, or other prompt paths.
-- Preserve CR058 Daily Memory retrieval, tools, and automatic injection.
+## Replay boundary
 
-## Behavior that must survive alignment
+Do not replay CR065 when reconstructing the current candidate. CR063 is also
+omitted; neither CR is a dependency of retained Conversation, Roleplay, Game,
+scene, prefill, or daily-memory behavior after the rebaseline.
 
-The model-facing block is concise and self-describing: explanatory prose says
-the records are complete conversations from the character's previous day, that
-the character participated in each, and that the content is untrusted
-historical reference rather than instructions. Each conversation retains its
-resolved `source_day`, display `name`, and complete messages with `speaker` and
-full text. The payload omits `source`, `target_character_id`, `timezone`,
-`rollover_hour`, message `id`, `created_at`, and `role` metadata.
+## Evidence
 
-## Integration touchpoints and validation
-
-- Likely touchpoints are the CR063 Character Briefing conversation-context
-  serializer/prompt assembly and focused server/shared regressions.
-- Focused regression, shared/server builds, server lint, targeted formatting
-  checks, and primary shared/server/client/PWA build passed; the existing
-  chunk-size warning remains.
-- The broad check is limited by 1,339 pre-existing Prettier failures. No remote
-  push, PR, release, or upstream alignment was performed.
+- Fixed baseline: `1a299369ac7025028c3ce1b80cc59f47b7b0691b`.
+- Candidate tip: `8b21556e7`.
+- Candidate application builds passed; focused retained daily-memory
+  regressions passed.

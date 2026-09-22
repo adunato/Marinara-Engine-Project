@@ -2,44 +2,32 @@
 
 ## Canonical application patch
 
-- Candidate commit: `641bd83f530cdba5dd894ed6e7797d65f76670cf`
-- Source application commit: `bee53d2d903c6a70ea2e590fb1db46e35b6df175`
-- Base before source integration: `36413001222bb44675d5d9e9f85d3f215cfbd80e`
-- Destination: local nested fork `Marinara-Engine/main`
-- Integration method: final linear housekeeping replay into local nested
-  `main`; no remote publication.
+- Source behavior: `bee53d2d903c6a70ea2e590fb1db46e35b6df175`.
+- Candidate replay commit: `d58756fa6`.
+- Follow-ups: CR067 `799c0ab81`; CR068 `40e118452`, `fc57eb124`,
+  `c99367be8`.
+- Housekeeping baseline: `1a299369ac7025028c3ce1b80cc59f47b7b0691b`.
+- Final candidate: `housekeep/2026-09-22-6ac53cf8` at `8b21556e7`.
 
 ## Replay contract
 
-Preserve the connection-scoped **Apply to all LLM calls** setting and its
-default-off behavior. When enabled, append the configured Assistant Prefill
-and supported Assistant Reasoning Prefill as one trailing partial assistant
+Preserve the connection-level **Apply to all LLM calls** setting and its
+default-off behavior. When enabled, append configured Assistant Prefill and
+supported Assistant Reasoning Prefill as one trailing partial assistant
 continuation to every compatible registry-routed `chat` and `chatComplete`
-request made through that connection. This includes main generation,
-`/scene` planning and conclusion/automatic summary, Character Briefing
-formation, daily character-memory formation, and other compatible message
-callers. Keep embeddings and other non-chat interfaces unchanged.
+request made through that connection. This includes main generation, `/scene`
+planning/conclusion, automatic summaries, daily-memory formation, and other
+compatible callers. Embeddings and non-chat interfaces remain unchanged.
 
-Preserve the existing trimmed values, provider-specific serialization,
-reasoning-provider capability list, connection isolation, and at-most-once
-deduplication when the main generation path already supplied the same
-continuation. An absent setting remains false and existing connection records
-need no migration.
-
-## Integration touchpoints
-
-- Connection editor, persisted connection defaults, and English localization
-- `ConnectionDefaultProvider` and provider-registry wrapping for centralized
-  `chat`/`chatComplete` decoration
-- Main generation compatibility and provider-specific payload serialization
-- Focused connection-prefill regression coverage
+Preserve trimmed values, provider-specific serialization, reasoning-provider
+capabilities, connection isolation, and at-most-once deduplication. Existing
+records need no migration. Character Briefing formation is deliberately not a
+retained caller after the rebaseline and must not be reintroduced as a hidden
+dependency.
 
 ## Validation evidence
 
-- Focused connection-prefill regression passed, including enabled/disabled,
-  provider payload, deduplication, and non-chat behavior coverage.
-- Shared build, server/client TypeScript and lint, localization, changed-file
-  formatting, and `git diff --check` passed during validation.
-- Broad `pnpm check` remains limited by the repository's pre-existing
-  formatting failures; no database, dependency, release, remote, or server
-  changes are part of this CR.
+- Shared, server, and client builds passed on the candidate worktree.
+- The connection-prefill regression remains present in the candidate and was
+  included in the retained-path validation plan.
+- No database, release, remote, or server-start changes are part of this CR.
