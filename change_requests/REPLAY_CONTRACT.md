@@ -163,7 +163,9 @@ separate from the candidate application history.
   `@opentelemetry/sdk-trace-base`; this is recorded as residual environment
   risk, not a replay blocker. The client lint lane reports one existing warning
   in `GameNarration.tsx` and no errors.
-- Archive `archive/2026-09-22/main-before-rebaseline` preserves the exact
+- Archive `archive/2026-09-22/main-before-alignment` preserves the exact
   pre-alignment nested `main` `8b21556e770e310ab5e9548d9089185b4e98d15d`.
+  The older `archive/2026-09-22/main-before-rebaseline` tag remains untouched
+  and points to the fetched `origin/main` tip `6ac53cf8`.
 - Publication status: local only. No push, no `origin/*` ref update, and no
   remote mirror repair was authorized or performed.

@@ -17,7 +17,7 @@ Last updated: 2026-09-22
   replayed or were explicitly omitted by the cleanup contract. The candidate
   passed focused retained-behavior regressions, `pnpm check`, production build,
   and clean-tree verification. The pre-alignment nested `main` is preserved by
-  `archive/2026-09-22/main-before-rebaseline`; no remote ref or push changed.
+  `archive/2026-09-22/main-before-alignment`; no remote ref or push changed.
 - The completed CR017 through CR032 branch chain is retained by annotated tag `archive/2026-08-04/main-before-cr-branch-cleanup`.
 - Adunato `origin/upstream-main` was last advanced to upstream release commit `b50a007e6` on 2026-08-14; it has not yet caught up to current Pasta-Devs `main`.
 - On 2026-09-14, local nested application `main` was replaced with the
