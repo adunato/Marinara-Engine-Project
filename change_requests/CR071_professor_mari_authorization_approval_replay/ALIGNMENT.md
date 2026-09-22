@@ -1,14 +1,16 @@
 # CR071 Alignment Contract
 
-- **Canonical application commit:** `fe0798346` (`fix: replay Professor Mari approval payloads`).
-- **Original base:** nested application `main` at `8b21556e7`, the clean
-  pre-alignment tip used by the original CR071 worktree. The canonical commit
-  was replayed onto aligned nested `main` at `1981883328c14a075116a3140253bb2516f236cc`.
+- **Canonical application commit:** `501e88def` (`fix: replay Professor Mari approval payloads`).
+- **Replay base:** Adunato `origin/main` at `6ac53cf838fc47db977fc1c8a204f92150f99599`,
+  which superseded the earlier local CR071 integration. The canonical change was
+  reapplied as a single commit on `change/CR071-professor-mari-authorization-approval-replay-rebaseline`.
 - **Dependencies/replay order:** no CR dependency. Replay after the current
-  nested `main` alignment baseline; do not merge this branch as a second
-  parent or add unrelated alignment commits to the CR unit.
-- **Integration status:** merged into local nested `main` by fast-forward at
-  `fe0798346`. No remote ref or push changed.
+  fork `main` baseline; do not merge this branch as a second parent or add
+  unrelated retained fork commits to the CR unit.
+- **Integration status:** rebaseline-ready on the dedicated replay branch;
+  nested local `main` remains unchanged at `fe0798346` and no remote ref or
+  push changed. The next safe boundary is an authorized fork-main integration
+  of `501e88def` after the retained CR stack is reconciled.
 
 ## Behavior to preserve
 
@@ -26,15 +28,17 @@ The change is a single Professor Mari approval-lifecycle unit spanning the
 server service and route, shared workspace/message types, and the Home
 Professor Mari Accept control. The server retains the validated deferred
 payload and resolves the opaque proposal reference before executing it; the
-client submits only the reference and current scope. The aligned baseline no
-longer contains the retired model-supplied authorization-text gate, so this
-replay does not reintroduce that gate or alter command schemas; the server-owned
-approval ID is the authority for the deferred proposal.
+client submits only the reference and current scope. The rebaseline retains
+the existing mutation-category/signature authorization checks, so replay feeds
+that context into the same validation/execution path; the server-owned
+approval ID is the authority for the deferred proposal and no model turn is
+needed.
 
 ## Validation evidence
 
-The rebased CR worktree passed `pnpm build` (shared, server, and client
-production builds). The broad
-`pnpm check` remains affected by pre-existing repository baseline failures.
+The replay CR worktree passed `pnpm build` (shared, server, and client
+production builds) and `git diff --check`. The changed-file Prettier check
+reports the existing repository formatting drift in these legacy files; no
+focused Playwright/E2E or live run was performed.
 No focused Playwright/E2E run or live manual run was performed; no server
 launcher was left running. Independent review was unavailable in this run.
