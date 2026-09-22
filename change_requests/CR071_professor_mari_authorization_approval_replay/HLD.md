@@ -1,95 +1,73 @@
-# CR071 - Professor Mari Authorization Approval Replay
+# CR071 — Professor Mari authorization approval replay
 
-_Status: Proposed; planning required before implementation._
+Status: Approved; implementation complete; local integration pending
+Owner: Marinara Engine
+Scope: Professor Mari mutating-command authorization flow
 
-## 1. Problem
+## Problem
 
-Professor Mari can present an Accept action for a mutating command, but the
-approval continuation sends only a short confirmation message after the
-server has removed the deferred command from the next model context. The next
-model turn must reconstruct the mutation and its authorization excerpt, which
-can fail repeatedly and leave the requested character or other mutation
-unapplied.
+When Professor Mari proposes a mutating command with `awaitingAuthorization: true`, the server removes the command from the assistant response/history and records an empty command list. The client’s Accept action then sends only a natural-language confirmation. The next model turn must reconstruct the mutation and authorization from context. This can produce a prose-only response, a mismatched authorization quote, or a second proposal, leaving the user in an approval loop.
 
-## 2. Goals
+The approval operation must authorize the exact command that was shown to the user. Requiring the model to recreate that command after approval is the root reliability and safety defect.
 
-- Make Accept execute the exact mutation that produced the visible approval
-  proposal.
-- Preserve the existing authorization and command-validation gates.
-- Prevent stale, mismatched, or unrelated confirmations from executing a
-  mutation.
-- Leave ordinary direct mutating requests and non-mutating chat behavior
-  unchanged.
+## Goals
 
-## 3. Scope and non-goals
+- Preserve the exact validated deferred mutation when an approval proposal is created.
+- Bind that proposal to the user/session/conversation and a unique approval identifier.
+- Make Accept execute the preserved payload through the existing command validation and authorization checks.
+- Prevent stale, cross-conversation, cross-user, or cross-proposal replay.
+- Preserve current behavior for commands that do not require approval.
+- Make duplicate Accepts safe and return a deterministic result/error.
 
-### In scope
+## Non-goals
 
-- The Professor Mari server approval/deferred-command lifecycle.
-- The client/server approval handoff required to identify the visible pending
-  proposal.
-- Focused regression coverage for character creation and at least one general
-  mutation approval path.
+- Removing authorization checks or allowing arbitrary client-supplied commands to bypass them.
+- Changing command schemas or mutation semantics.
+- Generalizing approval to unrelated agents or external integrations in this change.
 
-### Out of scope
+## Proposed solution
 
-- Removing authorization checks or allowing unapproved arbitrary commands.
-- Redesigning Professor Mari's command schema or prompt beyond the minimum
-  approval handoff needed for reliable execution.
-- Changing unrelated agents, mutation endpoints, or persistence models.
+Introduce a server-owned pending-approval record at the point where a validated mutating command is deferred. The record contains an opaque approval/proposal ID, owner/session/conversation scope, the immutable serialized command payload, the validated authorization excerpt/provenance, creation and expiry metadata, and a consumed state (or equivalent idempotency marker). The assistant response carries only the safe proposal metadata needed by the client; the command is not reconstructed by the model.
 
-## 4. Base and branch intent
+The client’s Accept action submits the opaque approval ID and the current conversation scope. The server resolves the record, verifies ownership/scope, expiry, proposal status, and one-time-use state, then routes the original command through the same command-schema validation, authorization, and mutation executor used for a direct command. It marks the proposal consumed only after successful execution, with an explicit deterministic failure policy for validation/execution errors. A repeated Accept cannot execute the mutation twice.
 
-- Application base: nested application `main`; implementation must re-confirm
-  the exact base before creating its worktree.
-- Planned application branch: `change/CR071-professor-mari-authorization-approval-replay`.
-- Application implementation must use a dedicated nested application worktree.
-- The user's direct request authorizes this change request and subsequent code
-  implementation; no remote push, pull request, release, or upstream alignment
-  is authorized.
+If the existing transport is message-based rather than a dedicated approval endpoint, the same contract applies: the confirmation message must carry an unforgeable proposal reference, and the server must resolve the pending record before invoking the model or mutation executor. The model may narrate the result, but it must not be the source of the replayed command.
 
-## 5. Proposed solution
+## Invariants
 
-Represent the deferred mutation as a server-owned pending approval envelope
-when the Accept action is created. Carry only an opaque proposal reference (or
-equivalent server-owned identity) through the client Accept action. On a
-qualifying approval, resolve that exact envelope, re-run the existing command
-authorization and validation checks, and execute the saved command without
-asking the model to regenerate it. Consume or invalidate the envelope after
-success, rejection, expiry, or a superseding proposal so a confirmation cannot
-be replayed against a stale mutation.
+1. Only a server-created, immutable pending record can be replayed.
+2. Approval scope includes the authenticated user and the exact conversation/workspace context.
+3. An approval ID is single-use and expires; stale or consumed records fail closed.
+4. Replay passes through existing command validation and authorization; Accept is not a bypass.
+5. The payload executed is byte-for-byte/semantically identical to the payload proposed, subject only to the existing normalization required by the executor.
+6. Direct, already-authorized commands remain unchanged.
+7. No command payload is exposed to an untrusted client beyond what the existing proposal UI intentionally displays.
 
-## 6. Invariants and acceptance expectations
+## Key interfaces and ownership
 
-- Accept executes only the exact mutation associated with the visible pending
-  proposal and the same authorized user/session context.
-- A stale, duplicate, mismatched, or cross-chat confirmation performs no
-  mutation and returns the existing safe error behavior.
-- Existing authorization, schema validation, and mutation error handling stay
-  enforced.
-- An explicit direct mutation request continues to follow its current path.
-- Character creation succeeds after one proposal and one Accept action without
-  requiring model-generated command reconstruction.
+- `workspace-agent.service.ts`: create, validate, scope, consume, and execute pending approvals; preserve existing command execution path.
+- `HomeProfessorMariChat.tsx` (or the owning chat component): retain the proposal reference and send it with Accept; do not ask the model to recreate the command.
+- Existing API/request types and shared command/proposal types: add the minimal opaque approval reference and response/result shape.
+- Server persistence/session state: use the project’s existing conversation/session persistence mechanism where available; do not introduce a second source of truth without design approval.
 
-## 7. Risks and validation
+## Risks and mitigations
 
-- **Replay or cross-session execution:** bind pending approvals to the
-  authenticated user and originating chat/session, then test mismatch cases.
-- **State lifetime:** define cleanup/expiry and test duplicate and abandoned
-  approvals.
-- **Regression in existing command flow:** run focused server/client tests,
-  TypeScript/lint checks for changed packages, and `git diff --check`.
-- **UI contract drift:** verify the Accept action sends the proposal identity
-  expected by the server and preserves current display behavior.
+- Process-local state can lose approvals on restart: use existing durable conversation/session state if available, or explicitly document the bounded lifetime and return an actionable expired-approval error.
+- Replay or tampering: opaque, scoped IDs; server-side lookup; immutable payload; expiry and atomic consume.
+- Partial failure/idempotency: persist execution/consumption status and use an idempotency key or transaction boundary supported by the existing executor.
+- Streaming semantics: emit proposal metadata before completion and return a normal mutation result after Accept without duplicating the original stream.
+- Multiple proposals: support at most one active proposal per conversation unless the existing UX has a stable proposal list; never let an unqualified confirmation select “latest” across scopes.
 
-## 8. Rollback
+## Validation and acceptance
 
-Revert the single CR071 application change to restore the current approval
-flow while retaining all existing command authorization behavior.
+- Unit tests cover creation, scope mismatch, expiry, tampering, duplicate Accept, validation failure, and successful exact-payload execution.
+- Integration tests cover the real proposal → Accept → mutation flow and verify the model is not asked to regenerate the command.
+- Focused Playwright E2E covers a character creation (or equivalent mutation), visible proposal, Accept, successful mutation, and duplicate Accept behavior.
+- Existing authorization and direct-command tests remain green.
 
-## 9. Handoff
+## Approval decision
 
-Planning should confirm the smallest safe storage/lifecycle mechanism and the
-exact client/server interface before implementation. Escalate if reliable
-proposal ownership requires a new persistence schema, broad chat-state changes,
-or a change to the authorization policy.
+The server-owned pending-approval record and exact-payload replay design were
+approved by the user's direct implementation request. Implementation remains
+constrained to the existing Professor Mari service/transport, chat Accept
+action, shared types, and focused tests.
