@@ -103,3 +103,27 @@ compatible LLM calls; it has no Character Briefing dependency or caller.
 No local nested `main`, `origin/main`, `upstream-main`, remote ref, or remote
 publication was changed. The parent documentation update is separate from the
 candidate application history.
+
+## 2026-09-22 upstream alignment attempt
+
+- Fetch recorded Pasta-Devs `upstream/main` at
+  `12a0acd5b7823abeaf3e05ad39a3a07d957e9ffc` (2026-09-21 commit); the prior
+  local baseline was `1a299369ac7025028c3ce1b80cc59f47b7b0691b`.
+- Local `upstream-main` was refreshed to the fetched tip. Adunato
+  `origin/upstream-main` remains at the old tip because remote publication was
+  not authorized.
+- Candidate worktree/branch: `align/2026-09-22-12a0acd5`.
+- Verified replay so far: CR027 adapted with one current-upstream changelog
+  conflict; CR042 adapted at the Character Editor section boundary. Candidate
+  tip: `b2f0c9ef078e0b637c774a272dc4e4fd11c8858f`.
+- CR042 focused validation passed:
+  `pnpm --filter @marinara-engine/server exec tsx
+  ../../scripts/regressions/character-daily-memories-conversation-picker.regression.ts`.
+  Shared build and CR027 server typecheck/diff checks passed after dependency
+  installation.
+- Replay is paused before CR045. Current upstream changed the Character
+  Editor, generation/retry routes, shared message types, and macro engine;
+  CR045 introduces a cross-cutting emotion-state contract across those seams.
+  This requires a bounded adaptation design before replay can continue.
+- Nested `main` and all `origin/*`/`upstream` remote refs were left unchanged;
+  no local cutover or push occurred.

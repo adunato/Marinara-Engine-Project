@@ -10,6 +10,19 @@ Last updated: 2026-09-22
 - CR039 is implemented on `change/CR039-professor-mari-custom-prompt` and remains open as fork PR #18 into `origin/main`.
 - Local checkout heads are not asserted by this GitHub-hosted tracker reconciliation; reconcile local `main` / `upstream-main` separately before local development if they differ from the remotes above.
 - The replaced Adunato tips are retained locally as annotated tags `archive/2026-07-30/remote/origin-upstream-main-before-alignment` and `archive/2026-07-30/remote/origin-main-before-alignment`.
+- On 2026-09-22, the authorized upstream fetch advanced local `upstream/main`
+  to `12a0acd5b7823abeaf3e05ad39a3a07d957e9ffc`. Local `upstream-main` was
+  refreshed to that tip and now tracks the deliberately stale
+  `origin/upstream-main` at `1a299369ac7025028c3ce1b80cc59f47b7b0691b`;
+  no remote ref was changed. The local alignment candidate
+  `align/2026-09-22-12a0acd5` is paused at `b2f0c9ef078e0b637c774a272dc4e4fd11c8858f`
+  after CR027 and CR042. CR027 replayed with a changelog conflict resolved
+  against current upstream; CR042 was adapted to current Character Editor
+  sections and its focused conversation-picker regression passed. CR045 is
+  blocked pending a bounded design decision for upstream's changed emotion,
+  generation, message-type, and macro-engine seams. Nested `main` remains at
+  `8b21556e770e310ab5e9548d9089185b4e98d15d`; no local cutover or remote push
+  occurred.
 - The completed CR017 through CR032 branch chain is retained by annotated tag `archive/2026-08-04/main-before-cr-branch-cleanup`.
 - Adunato `origin/upstream-main` was last advanced to upstream release commit `b50a007e6` on 2026-08-14; it has not yet caught up to current Pasta-Devs `main`.
 - On 2026-09-14, local nested application `main` was replaced with the
