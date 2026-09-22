@@ -1,8 +1,8 @@
 # Fork housekeeping replay contract
 
-This contract records the briefing-free housekeeping candidate for the
-maintained Marinara Engine fork. It is non-destructive: nested application
-`main`, published remotes, tags, and `upstream-main` were not moved.
+This contract records the briefing-free housekeeping candidate and its verified
+2026-09-22 local upstream alignment for the maintained Marinara Engine fork.
+Published remotes were not moved.
 
 ## Fixed evidence
 
@@ -101,8 +101,9 @@ compatible LLM calls; it has no Character Briefing dependency or caller.
   residual validation risk.
 
 No local nested `main`, `origin/main`, `upstream-main`, remote ref, or remote
-publication was changed. The parent documentation update is separate from the
-candidate application history.
+publication was changed during the initial housekeeping candidate. The later
+local alignment cutover is recorded below; the parent documentation update is
+separate from the candidate application history.
 
 ## 2026-09-22 upstream alignment attempt
 
@@ -127,3 +128,42 @@ candidate application history.
   This requires a bounded adaptation design before replay can continue.
 - Nested `main` and all `origin/*`/`upstream` remote refs were left unchanged;
   no local cutover or push occurred.
+
+## 2026-09-22 verified local upstream alignment
+
+- Fetched `upstream/main` at `12a0acd5b7823abeaf3e05ad39a3a07d957e9ffc` and
+  refreshed local `upstream-main` to the same tip. `origin/upstream-main`
+  remains deliberately stale at `1a299369ac7025028c3ce1b80cc59f47b7b0691b`;
+  `origin/main` remains `6ac53cf838fc47db977fc1c8a204f92150f99599`.
+- Candidate branch/worktree: `align/2026-09-22-12a0acd5`, final
+  `1981883328c14a075116a3140253bb2516f236cc`. Local nested `main` was moved to
+  that exact verified candidate; the candidate branch/worktree is retained.
+- Replay classifications and application evidence:
+  CR027 adapted `35897b4c`; CR042 adapted `b2f0c9ef`; CR045 adapted
+  `b6289ea5`; CR046 reapplied `4e77dbe9`; CR047 adapted `8fd4c5cb`; CR048
+  adapted `2690244e` plus staging prerequisite `36c3f483`; CR051 adapted
+  `07b94b81`; CR049 adapted `56b1f223`; CR053 adapted `afef8eba`; CR057
+  adapted `302ce0cb`; CR058 reapplied `d02910fb`; CR059 adapted
+  `646287a7` and `1b705669`; CR060 adapted `7fadcdd2`; CR061 adapted
+  `162e3f4a`; provisional emotion handoff adapted `8197d7a9`; CR064 adapted
+  `bb12c621`; CR066 reapplied `2f324a39`; CR067 adapted `ea58f53b`; CR068
+  adapted `ab2aa781`, reapplied `10d900bc`, and reapplied cleanup
+  `234acccb`; CR069 reapplied `8e8b07ad`; CR070 reapplied `e30619c7`.
+  The explicit cleanup unit `79dfe1d0` was adapted as `326e387c` and removes
+  all Character Briefing behavior. The six fixture units reapplied as
+  `a386870e`, `b0c8ef5a`, `266a324d`, `04631736`, `c4ca42d9`, and `a4a98bbb`.
+  Final bounded adaptations are tool dispatch `058fdf75`, locale ordering
+  `fadd2f25`, formatting `9fad27d7`, and server compile cleanup `19818833`.
+- Verification performed: `pnpm build:shared`; focused emotion, regeneration,
+  current-day, generic memory-tool, and related regression checks; full
+  `pnpm check` including shared/client/server type and lint lanes, E2E and
+  token-estimation types, and production client/server builds; `git diff --check`;
+  clean candidate status. The generic memory retrieval regressions that import
+  Phoenix currently remain environment-blocked by missing installed
+  `@opentelemetry/sdk-trace-base`; this is recorded as residual environment
+  risk, not a replay blocker. The client lint lane reports one existing warning
+  in `GameNarration.tsx` and no errors.
+- Archive `archive/2026-09-22/main-before-rebaseline` preserves the exact
+  pre-alignment nested `main` `8b21556e770e310ab5e9548d9089185b4e98d15d`.
+- Publication status: local only. No push, no `origin/*` ref update, and no
+  remote mirror repair was authorized or performed.
