@@ -1,6 +1,6 @@
 # CR072 - Character Memories UI Localization Labels
 
-_Status: Implemented and focused validation completed on the CR branch._
+_Status: Implemented, validated, and integrated into local nested `main`._
 
 ## 1. Problem
 
@@ -106,5 +106,6 @@ The user authorized implementation after CR intake. The affected component,
 three incorrect lookups, and 28 missing English resource entries were
 confirmed and implemented in application commit
 `e342726db5cb06f35809def02b4d4edddc90cf09` on
-`change/CR072-character-memories-ui-labels`. The application commit is not yet
-integrated into nested `main`.
+`change/CR072-character-memories-ui-labels`. It was fast-forwarded into local
+nested `main` from `fe0798346af90e66d0c16516041f597252752484`; the primary
+production build passed after integration.

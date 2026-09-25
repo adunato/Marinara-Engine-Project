@@ -1,8 +1,7 @@
 # CR072 Implementation Plan - Character Memories UI Localization Labels
 
-_Status: Implemented and focused validation completed on
-`change/CR072-character-memories-ui-labels`; broad `pnpm check` remains
-incomplete._
+_Status: Implemented and integrated into local nested `main`; broad
+`pnpm check` remains incomplete._
 
 ## 1. Prerequisites and authority
 
@@ -23,8 +22,8 @@ incomplete._
    all passed.
 4. `pnpm check` stopped on pre-existing unrelated server formatting, so broad
    validation remains incomplete.
-5. After integration into primary nested `main`, run the required production
-   build before handoff.
+5. After integration into primary nested `main`, production `pnpm build`
+   passed; Vite emitted a circular-chunk warning.
 
 ## 3. Expected affected files and surfaces
 
@@ -50,7 +49,8 @@ or unrelated Character Editor changes are expected.
 - The user chose not to add Playwright E2E coverage; independent review found
   no confirmed substantive defect.
 - The implementation preserves existing memory actions and data flow.
-- Run the primary-checkout production build after integration.
+- The primary-checkout production build passed after integration; Vite emitted
+  a circular-chunk warning.
 
 ## 5. Rollback
 
@@ -60,6 +60,8 @@ mapping without changing stored memories or localization infrastructure.
 ## 6. Handoff and escalation
 
 Application implementation commit `e342726db5cb06f35809def02b4d4edddc90cf09`
-is on the CR branch and has not been integrated. Escalate if new evidence
+was fast-forwarded into local nested `main` from
+`fe0798346af90e66d0c16516041f597252752484`; the branch is
+retained. Escalate if new evidence
 requires shared localization infrastructure, server/API changes, database
 changes, or translation migration beyond the Character Memories UI.
