@@ -1,6 +1,6 @@
 # CR072 - Character Memories UI Localization Labels
 
-_Status: Implemented on the CR branch; validation is in progress._
+_Status: Implemented and focused validation completed on the CR branch._
 
 ## 1. Problem
 
@@ -54,10 +54,12 @@ is the bundled fallback for external locale packs, so those packs can continue
 to fall back to readable labels without requiring synchronized translations.
 No memory actions or data flow changed.
 
-Add a focused regression script that checks 50 component key lookups for the
-Character Memories surface. The script, locale checker, and `git diff --check`
-passed. A broad `pnpm check` stopped on pre-existing unrelated server
-formatting, so broad validation remains incomplete.
+The focused regression script checks 50 component key lookups for the Character
+Memories surface. The script, locale checker, changed-file Prettier, client
+lint and typecheck, and `git diff --check` passed. A broad `pnpm check` stopped
+on pre-existing unrelated server formatting, so that broad check remains
+incomplete. The user chose not to add Playwright E2E coverage. Independent
+review found no confirmed substantive defect.
 
 ## 6. Invariants and acceptance expectations
 
@@ -82,10 +84,10 @@ formatting, so broad validation remains incomplete.
 ## 8. Validation expectations
 
 - Focused regression script covering 50 Character Memories component key
-  lookups passes.
-- `node scripts/check-locales.mjs` passes.
-- Broad `pnpm check` remains incomplete due pre-existing unrelated server
-  formatting.
+  lookups, locale check, changed-file Prettier, client lint and typecheck pass.
+- Broad `pnpm check` stopped at pre-existing unrelated server formatting and
+  remains incomplete.
+- Playwright E2E coverage was declined by the user.
 - `git diff --check` passes and the diff contains no unrelated localization or
   generated changes.
 - The primary application production build passes after local integration, as
