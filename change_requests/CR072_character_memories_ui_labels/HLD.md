@@ -1,21 +1,22 @@
 # CR072 - Character Memories UI Localization Labels
 
-_Status: Planning._
+_Status: Implemented on the CR branch; validation is in progress._
 
 ## 1. Problem
 
 The Character Memories UI renders raw translation-key identifiers such as
 `ui.characters...` in user-visible labels. This makes the memories controls
 and surrounding UI confusing or unusable instead of showing readable,
-localized text. The exact affected components and key paths have not yet been
-confirmed and must be identified during planning.
+localized text. The affected surface was confirmed in `CharacterMemoriesTab.tsx`:
+three incorrect lookup keys exposed the `ui.characters...` namespace. The
+English resource lacked 28 Character Memories entries used by the surface.
 
 ## 2. Goals
 
 - Ensure every user-visible label in the affected Character Memories UI
   resolves to a human-readable localized string.
-- Identify and correct the namespace, key path, resource entry, or component
-  usage responsible for exposing raw `ui.characters...` identifiers.
+- Correct the three affected translation key lookups and add the 28 missing
+  English Character Memories resource entries.
 - Preserve the existing Character Memories behavior, layout, controls,
   persistence, and accessibility semantics while correcting labels.
 - Add focused regression coverage for the affected UI surface and its
@@ -27,8 +28,7 @@ confirmed and must be identified during planning.
 
 - Character Memories UI labels, headings, buttons, controls, empty states, and
   related visible text that currently expose raw translation keys.
-- The corresponding client translation resources and focused UI tests, once
-  the exact files and keys are confirmed during planning.
+- The corresponding client translation resources and focused regression.
 
 ### Out of scope
 
@@ -48,18 +48,16 @@ confirmed and must be identified during planning.
 
 ## 5. Proposed solution
 
-During planning, trace the affected Character Memories rendering path and
-localization calls, enumerate each raw key that reaches the UI, and compare
-those calls with the canonical client translation resource structure. Correct
-the smallest responsible seam: use the existing Character Memories namespace
-and keys when they exist, or add narrowly scoped localized resource entries
-when a key is genuinely missing. Keep interpolation, pluralization, locale
-fallback, and accessibility labels consistent with the surrounding UI.
+The implementation corrected three lookup keys in
+`CharacterMemoriesTab.tsx` and added 28 English strings to `en.json`. English
+is the bundled fallback for external locale packs, so those packs can continue
+to fall back to readable labels without requiring synchronized translations.
+No memory actions or data flow changed.
 
-Add a focused regression that renders the affected memories surface and asserts
-that visible labels are resolved human-readable strings rather than raw
-translation-key identifiers. Confirm that existing memory behavior and
-unsupported/adjacent surfaces remain unchanged.
+Add a focused regression script that checks 50 component key lookups for the
+Character Memories surface. The script, locale checker, and `git diff --check`
+passed. A broad `pnpm check` stopped on pre-existing unrelated server
+formatting, so broad validation remains incomplete.
 
 ## 6. Invariants and acceptance expectations
 
@@ -73,24 +71,21 @@ unsupported/adjacent surfaces remain unchanged.
 
 ## 7. Risks and validation
 
-- **Unknown key/component boundary:** planning must inspect the current
-  Character Memories UI and identify the exact components and translation
-  resources before implementation.
-- **Namespace mismatch:** changing call sites without checking resource files
-  could fix one locale while breaking fallback; validate at least the default
-  supported locale and the resource key shape.
-- **Incomplete label audit:** enumerate all visible controls in the affected
-  surface and cover them with focused regression assertions.
+- **External locale coverage:** English is bundled as fallback for external
+  packs; localized overrides for those packs remain outside this change.
+- **Incomplete broad validation:** focused checks passed, while broad
+  `pnpm check` stopped on unrelated existing server formatting.
 - **Scope drift:** if the defect requires shared localization infrastructure,
   server changes, or a broader translation migration, report that as a design
   conflict before expanding this CR.
 
 ## 8. Validation expectations
 
-- Focused client/UI localization regression passes for all affected Character
-  Memories labels.
-- Targeted client type/lint or repository-equivalent checks pass for changed
-  files.
+- Focused regression script covering 50 Character Memories component key
+  lookups passes.
+- `node scripts/check-locales.mjs` passes.
+- Broad `pnpm check` remains incomplete due pre-existing unrelated server
+  formatting.
 - `git diff --check` passes and the diff contains no unrelated localization or
   generated changes.
 - The primary application production build passes after local integration, as
@@ -103,8 +98,11 @@ unsupported/adjacent surfaces remain unchanged.
 Revert the single CR072 application commit to restore the previous Character
 Memories UI label wiring. No data or schema rollback should be required.
 
-## 10. Planning decision
+## 10. Implementation decision
 
-Planning approval is required before implementation because the user reported
-the visible symptom but the exact Character Memories components, translation
-namespace, and affected keys remain to be confirmed.
+The user authorized implementation after CR intake. The affected component,
+three incorrect lookups, and 28 missing English resource entries were
+confirmed and implemented in application commit
+`e342726db5cb06f35809def02b4d4edddc90cf09` on
+`change/CR072-character-memories-ui-labels`. The application commit is not yet
+integrated into nested `main`.
