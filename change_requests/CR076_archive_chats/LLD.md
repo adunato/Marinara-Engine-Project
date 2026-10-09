@@ -30,8 +30,9 @@ Centralize archive eligibility and write ordering, using the injected `app.db` i
 - `getArchivedChatIds(chatIds): Promise<Set<string>>` for filtering eligible awareness sources and archived-source memory records.
 - `withEligibleChatsWrite<T>({ targetChatId?, sourceChatIds? }, write: (tx: FileBackedTransaction) => Promise<T>): Promise<T>` to check eligibility and run associated file-backed writes in one short transaction owned by the same injected database instance.
 - `setChatArchivedAt(chatId, archivedAt: Chat['archivedAt']): Promise<Chat>` for idempotent state changes; a missing chat returns 404.
+- `runWithChatSourceScope<T>({ targetChatId, sourceConversationIds: readonly string[] }, operation: () => Promise<T>): Promise<T>` and `getScopedSourceIds(targetChatId)` for async provenance. Store immutable, deduplicated snapshots in `AsyncLocalStorage`, not a shared host or global per-target map. Nested scopes for the same target union source IDs; a different target gets an isolated scope and the parent scope is restored on exit. A detached timer/spawn created inside the scope retains that immutable snapshot; work started outside the scope passes explicit source IDs.
 
-The service receives the owning `app.db` instance, and callers use that same instance. Use the existing file-backed store's proven reentrant transaction context: a nested transaction call on the exact same database/context reuses the active transaction. Do not infer this guarantee for a different database instance or cross-database work, and do not put network calls or unrelated service side effects inside the transaction callback. Do not introduce a process-local lock as the correctness boundary. An archived target returns 409 `CHAT_ARCHIVED`; an archived awareness source suppresses the dependent operation according to its caller contract.
+The service receives the owning `app.db` instance, and callers use that same instance. Use the existing file-backed store's proven reentrant transaction context: a nested transaction call on the exact same database/context reuses the active transaction. Do not infer this guarantee for a different database instance or cross-database work, and do not put network calls or unrelated service side effects inside the transaction callback. Do not introduce a process-local lock as the correctness boundary. Final eligibility gates combine explicit source IDs with `getScopedSourceIds(targetChatId)` only for the matching target. Archive/restore administration runs without inheriting a chat-source scope. An archived target returns 409 `CHAT_ARCHIVED`; an archived awareness source suppresses the dependent operation according to its caller contract.
 
 ### `packages/server/src/services/storage/chats.storage.ts`
 
@@ -61,7 +62,7 @@ Check target chat eligibility before the first presence, status, activity, or re
 
 **Action:** Modify
 
-Register active generations with their target chat and all source chat IDs actually used by awareness, including final Game dice-pool and spatial owner-turn context. On archive, abort the target's active generation and generations depending on the archived source. Revalidate eligibility before publishing stream chunks and before every final visible or hidden message write. Guard final writes using `withEligibleChatsWrite`; output already published before archive commits cannot be retracted, but no later output or write may proceed.
+Register active generations with their target chat and all source chat IDs actually used by awareness, including final Game dice-pool and spatial owner-turn context. Wrap capability prepare/finalize callbacks in `runWithChatSourceScope` without changing the long-lived provider signature. Forward explicit sources for work queued outside that scope. On archive, abort the target's active generation and generations depending on the archived source. Revalidate the union of explicit and matching-target scoped sources before publishing stream chunks and before every final visible or hidden message write. Guard final writes using `withEligibleChatsWrite`; output already published before archive commits cannot be retracted, but no later output or write may proceed.
 
 ### `packages/server/src/services/conversation/autonomous-candidates.ts`
 
@@ -91,7 +92,7 @@ Filter archived conversations before including messages in current-day awareness
 
 **Action:** Modify
 
-Exclude archived source chats when constructing awareness for memory formation. Persist generated memory output inside `withEligibleChatsWrite` using the attributed source chat IDs so an archive transition cannot be followed by a commit based on that source. Preserve unsourced/manual/imported memory behavior.
+Exclude archived source chats when constructing awareness for memory formation. Persist generated memory output inside `withEligibleChatsWrite` using the attributed source chat IDs so an archive transition cannot be followed by a commit based on that source. Records without source-chat attribution retain their existing behavior.
 
 ### `packages/server/src/services/character-daily-memories/retrieval.service.ts`
 
@@ -157,15 +158,19 @@ Cover archive/restore API shape, idempotence, 404/409 behavior, legacy normaliza
 
 **Action:** Create
 
-Cover source provenance, archived-source filtering, abort/revalidation of dependent generation, no post-archive stream publication or final message commit, source-attributed Daily Memory filtering/formation writes, and restore eligibility without trigger replay.
+Cover source-scope isolation: concurrent writes for the same active target with source sets A and B must show archiving A blocks the delayed A write while B proceeds; nested same-target scopes union; detached work retains its immutable snapshot; external queued work passes explicit IDs. Also cover archived-source filtering, dependent-generation abort/revalidation, no post-archive stream publication/final write, source-attributed Daily Memory filtering/formation, and restore eligibility without trigger replay.
 
 ### Additional activity and chat-attributed writer routes
 
 **Action:** Modify
 
-Guard chat-target mutations before their first side effect in `packages/server/src/routes/scene.routes.ts`, `encounter.routes.ts`, `turn-games.routes.ts`, `game.routes.ts`, and `avatars.routes.ts`. Their persistence paths in `packages/server/src/services/turn-games/turn-game-runner.service.ts` and `packages/server/src/services/checkpoint.service.ts` must preserve target/source chat IDs and use the lifecycle boundary. Administrative cancellation and cleanup that creates no content or autonomous activity may finish after archive.
+Guard chat-target mutations before their first side effect in `packages/server/src/routes/scene.routes.ts`, `encounter.routes.ts`, `turn-games.routes.ts`, `game.routes.ts`, and `avatars.routes.ts`. `packages/server/src/services/game/checkpoint.service.ts` must preserve target/source chat IDs and use the lifecycle boundary. Administrative cancellation and cleanup that creates no content or autonomous activity may finish after archive.
 
-Guard the used storage paths `packages/server/src/services/storage/game-state.storage.ts`, `game-engine-state.storage.ts`, `game-storyboards.storage.ts`, `game-scene-videos.storage.ts`, and `spatial-context.storage.ts` for chat-target or source-attributed writes. Guard chat-attributed operations in `gallery.storage.ts` and `character-gallery.storage.ts`; leave unrelated gallery actions unchanged. The remaining core-owned direct writers are `packages/server/src/services/storage/game-dice-pools.storage.ts` and `packages/server/src/services/spatial-context/owner-turn.ts`; use the same transaction for target and source eligibility checks. Audit any further direct writer discovered during implementation and add it here before editing.
+Guard the used storage paths `packages/server/src/services/storage/game-state.storage.ts`, `game-engine-state.storage.ts`, `game-storyboards.storage.ts`, and `game-scene-videos.storage.ts` for chat-target or source-attributed writes. Guard chat-attributed operations in `packages/server/src/services/image/generated-image-entity-gallery.ts` and `packages/server/src/services/storage/persona-gallery.storage.ts`; leave unrelated gallery actions unchanged. Core-owned direct writers are `packages/server/src/services/storage/game-dice-pools.storage.ts` and `packages/server/src/services/spatial-context/owner-turn.ts`; use the same eligibility gate for target and source IDs.
+
+`packages/server/src/services/generation/game-journal-runtime.ts` forwards optional source IDs from the metadata queue into the lifecycle guard. Preserve lock order by entering the metadata queue before source gating; do not place an outer lifecycle gate around queue entry. Spatial-context storage and the turn-game runner call through guarded providers/engine paths and do not require direct edits. Any additional writer found during implementation must be added here before editing.
+
+Capability prepare/finalize callbacks run under async-local source scopes. For the same target, nested scopes union immutable deduplicated source snapshots; a different target is isolated and the parent scope is restored afterward. Async context propagates to detached timers/spawns, so work created inside the scope retains the snapshot after the callback returns. Jobs queued outside the scope carry explicit IDs. Final writes combine explicit IDs with only the matching target's scoped IDs. No shared host or global per-target mutable source state is introduced. Archive/restore administration does not inherit a source scope.
 
 ### `docs/chats/archive-restore.md`
 
@@ -201,9 +206,9 @@ Explain how to archive and restore from a chat-row action, what stays available 
 | `packages/server/src/services/storage/character-daily-memories.storage.ts` | Modify if required | Support transaction-scoped formation writes |
 | `packages/server/src/routes/character-daily-memories.routes.ts` | Modify | Return archive-aware retrieval/preview |
 | `packages/server/src/routes/scene.routes.ts`, `packages/server/src/routes/encounter.routes.ts`, `packages/server/src/routes/turn-games.routes.ts`, `packages/server/src/routes/game.routes.ts`, `packages/server/src/routes/avatars.routes.ts` | Modify | Guard chat-target mutations before side effects |
-| `packages/server/src/services/turn-games/turn-game-runner.service.ts`, `packages/server/src/services/checkpoint.service.ts` | Modify | Preserve source/target IDs and guard attributed persistence |
-| `packages/server/src/services/storage/game-state.storage.ts`, `packages/server/src/services/storage/game-engine-state.storage.ts`, `packages/server/src/services/storage/game-storyboards.storage.ts`, `packages/server/src/services/storage/game-scene-videos.storage.ts`, `packages/server/src/services/storage/spatial-context.storage.ts` | Modify | Guard chat-attributed writes |
-| `packages/server/src/services/storage/gallery.storage.ts`, `packages/server/src/services/storage/character-gallery.storage.ts` | Modify | Guard only chat-attributed gallery operations |
+| `packages/server/src/services/game/checkpoint.service.ts`, `packages/server/src/services/generation/game-journal-runtime.ts` | Modify | Forward source IDs and guard attributed persistence without changing queue lock order |
+| `packages/server/src/services/storage/game-state.storage.ts`, `packages/server/src/services/storage/game-engine-state.storage.ts`, `packages/server/src/services/storage/game-storyboards.storage.ts`, `packages/server/src/services/storage/game-scene-videos.storage.ts` | Modify | Guard chat-attributed writes |
+| `packages/server/src/services/image/generated-image-entity-gallery.ts`, `packages/server/src/services/storage/persona-gallery.storage.ts` | Modify | Guard only chat-attributed gallery operations |
 | `packages/server/src/services/storage/game-dice-pools.storage.ts`, `packages/server/src/services/spatial-context/owner-turn.ts` | Modify | Guard final Game context writes with all source IDs |
 | `packages/client/src/hooks/use-chats.ts` | Modify | Mutations and cache/timer updates |
 | `packages/client/src/hooks/use-background-autonomous.ts` | Modify | Stop archived client scheduling |
