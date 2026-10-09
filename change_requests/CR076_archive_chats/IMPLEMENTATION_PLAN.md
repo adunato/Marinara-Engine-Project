@@ -13,9 +13,9 @@ Change type: Persisted chat state, server activity controls, awareness filtering
 
 ## Ordered tasks
 
-1. Implement the shared lifecycle service and archive/restore routes; normalize legacy records, retain backup fields, and ensure transcript imports create active chats.
-2. Audit every message/activity writer, including Game, Scene, Encounter, Avatar, spatial, checkpoint, gallery, and capability persistence paths; guard create, batch, capability, and final generation writes through the same-database transaction boundary. Reject requests before presence/status/activity side effects; cancel active generation, registered dependent generation, and indexed server/client timers, then recheck at dispatch. Preserve metadata-queue-before-lifecycle lock order when forwarding source IDs.
-3. Return awareness source provenance, filter archived sources, and propagate immutable source snapshots through target-scoped async-local contexts. Abort dependent generation on archive and revalidate the union of explicit and matching-target scoped source IDs before stream publication and final writes. Filter explicitly source-attributed Daily Memories while preserving existing behavior for records without a source-chat attribution.
+1. Implement the shared lifecycle service and archive/restore routes; normalize legacy records (`archivedAt: null`, private `lifecycleEpoch: 0`), increment the epoch only on actual archive/restore transitions in the ordered transaction, retain backup fields, and ensure transcript imports create active chats without exposing the epoch in the public `Chat` payload.
+2. Audit every message/activity writer, including Game, Scene, Encounter, Avatar, spatial, checkpoint, gallery, and capability persistence paths; guard create, batch, capability, and final generation writes through the same-database transaction boundary. Secondary routes carry the target admission snapshot to final operations. Reject requests before presence/status/activity side effects; cancel active generation, registered dependent generation, and indexed server/client timers, then recheck at dispatch. Preserve metadata-queue-before-lifecycle lock order when forwarding source IDs.
+3. Return awareness source provenance and propagate immutable target/source lifecycle tokens through target-scoped async-local contexts. Capture each source token before reading content. Abort dependent generation on archive and reject stale tokens at stream publication and final writes, even after restore. For Daily Memory, capture source-only tokens before formation and gate both final memory writes and successful-formation bookkeeping. Filter explicitly source-attributed memories while preserving existing behavior for records without a source-chat attribution.
 4. Add archive/restore controls and subdued archived-list presentation. Keep Conversation, Roleplay, and Game chats readable while disabling chat mutations; restoration re-enables future activity without replaying missed triggers.
 5. Add the concise user guide at `docs/chats/archive-restore.md` and the focused core/awareness regressions identified in `LLD.md`. Run the listed checks and inspect the full writer audit/diff.
 6. Commit the application change on the CR branch and report the exact validation performed. Do not push or publish.
@@ -37,7 +37,7 @@ Do not change Professor Mari's separate lifecycle under this CR.
 
 ## Verification
 
-- Run `scripts/regressions/chat-archive.regression.ts` and `scripts/regressions/chat-archive-awareness.regression.ts` for the cases listed in the HLD, including race scenarios that prove no post-archive message or activity commit.
+- Run `scripts/regressions/chat-archive.regression.ts` and `scripts/regressions/chat-archive-awareness.regression.ts` for the cases listed in the HLD, including epoch idempotence, stale-write/SSE rejection after archive and restore, and source-scope race scenarios.
 - Run `pnpm check` from `Marinara-Engine/` for the substantive cross-cutting change.
 - Run `git diff --check` in the application worktree.
 - After behavior-bearing implementation, discuss focused Playwright E2E validation with the user and proceed if agreed.
