@@ -1,6 +1,6 @@
 # CR076 — Archive Chats
 
-Status: Draft — awaiting HLD approval
+Status: Approved for implementation after low-level design (2026-10-09)
 Owner: Marinara Engine
 Scope: Reversible archival of ordinary chat conversations and exclusion from autonomous activity and cross-chat awareness
 
@@ -20,7 +20,7 @@ Users need to retain conversations without having them continue to participate i
 
 Add an optional persisted `archivedAt` timestamp to ordinary chat records. A missing or null value means active. Archive and restore operations are reversible and idempotent, preserve the existing chat data, and return the updated chat. Archived chats remain in the normal chat list and search results. The UI dims them, marks them as archived, keeps their history readable, and disables sending and generation until restored.
 
-Enforce archive state throughout the activity lifecycle. Client autonomous effects must skip archived chats. Server candidate selection must exclude them, and request handlers must reject archived chats before changing presence, status, activity timestamps, or other state. Already queued work must be discarded or cancelled. A writer/storage audit must identify every message and activity commit path, then define a serialized boundary so no such write commits after the archive transition. The exact boundary mechanism remains for the low-level design to settle from that audit.
+Enforce archive state throughout the activity lifecycle. Client autonomous effects must skip archived chats. Server candidate selection and autonomous scheduler timers must exclude archived chats or be cancelled, and request handlers must reject archived chats before changing presence, status, activity timestamps, or other state. Already queued work must be discarded or cancelled. A writer/storage audit must identify every message and activity commit path, then define a serialized boundary so no such write commits after the archive transition. The exact boundary mechanism remains for the low-level design to settle from that audit.
 
 Filter archived chats from shared-awareness source selection. Context prepared before a source chat is archived must also be invalidated, suppressed, or restarted so it cannot be used after the transition. The low-level design must select and document the mechanism after tracing context preparation and generation lifecycles.
 
