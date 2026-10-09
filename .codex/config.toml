@@ -1,5 +1,4 @@
 # Project-local defaults only; profile selection remains machine-level.
-model = "gpt-5.6-terra"
 model_reasoning_effort = "high"
 approval_policy = "never"
 sandbox_mode = "danger-full-access"
