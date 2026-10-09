@@ -14,7 +14,7 @@ Persist nullable archive state on ordinary chats and expose idempotent archive/r
 
 Add `archivedAt: string | null` to `Chat`. Treat absent legacy data as `null` during normalization so existing records stay active. API responses and list/detail state preserve this property.
 
-### `packages/server/db/schema/chats.ts`
+### `packages/server/src/db/schema/chats.ts`
 
 **Action:** Modify
 
@@ -45,7 +45,7 @@ Normalize old rows to `archivedAt: null`. Guard `createMessage` and batch messag
 
 Register `POST /api/chats/:chatId/archive` and `POST /api/chats/:chatId/restore`. Both accept an empty body and return `200 { chat: Chat }`; repeated requests are idempotent, and an unknown chat returns 404. Archive updates state using `setChatArchivedAt`, then aborts target generation and informs scheduler/dependency registries before returning. Restore clears the timestamp without replaying missed triggers. Preserve the complete row in backup/restore serialization; transcript imports create new active chats. Leave Professor Mari's separate lifecycle unchanged.
 
-### `packages/server/src/services/storage/capability-persistence.service.ts`
+### `packages/server/src/services/capability-packages/capability-persistence.service.ts`
 
 **Action:** Modify
 
@@ -173,11 +173,11 @@ Any additional direct message or activity writer found by the required writer au
 | File | Action | Purpose |
 | --- | --- | --- |
 | `packages/shared/src/types/chat.ts` | Modify | Shared nullable archive state |
-| `packages/server/db/schema/chats.ts` | Modify | Persist and normalize archive state |
+| `packages/server/src/db/schema/chats.ts` | Modify | Persist and normalize archive state |
 | `packages/server/src/services/storage/chat-lifecycle.service.ts` | Create | Eligibility checks and guarded transaction API |
 | `packages/server/src/services/storage/chats.storage.ts` | Modify | Guard message and batch writes |
 | `packages/server/src/routes/chats.routes.ts` | Modify | Archive/restore endpoints and backup/import compatibility |
-| `packages/server/src/services/storage/capability-persistence.service.ts` | Modify | Guard capability-driven direct inserts |
+| `packages/server/src/services/capability-packages/capability-persistence.service.ts` | Modify | Guard capability-driven direct inserts |
 | `packages/server/src/routes/conversation.routes.ts` | Modify | Reject before side effects |
 | `packages/server/src/routes/generate.routes.ts` | Modify | Abort/revalidate target and awareness-dependent work |
 | `packages/server/src/services/conversation/autonomous-candidates.ts` | Modify | Exclude archived candidates |
