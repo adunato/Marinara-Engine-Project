@@ -50,6 +50,7 @@ This repository maintains a long-lived fork of `Pasta-Devs/Marinara-Engine`. Loc
 - Parent `main`: local tooling and change-request documentation for this workspace.
 - `upstream-main`: local clean mirror of `origin/upstream-main`; the Adunato branch in turn mirrors `upstream/main`. Keep all three refs on the same commit, configure local `upstream-main` to track `origin/upstream-main`, and never add fork development commits to it.
 - Nested `Marinara-Engine/main`: maintained fork application branch. Conceptually it is `upstream-main` plus the canonical retained change-request patch stack, and it tracks `origin/main` when published.
+  - **Current state (since 2026-12-16): fork parked.** Local nested `main` was reset to plain Pasta-Devs `upstream-main` (v2.5.3, `743be3a04`) so the latest upstream can be used without fork CRs. The previous fork tip (CRs through CR075, `db33f8e7f`) is preserved by tag `archive/2026-12-16/main-before-upstream-reset` and branch `parked/fork-main-2026-09`. Adunato `origin/main` was intentionally left at `6ac53cf83`. Retained CRs are not replayed until the user requests a `$marinara-upstream-alignment` run from the parked branch.
 - `change/CRXXX-*`: per-change working branches mapped to a change request.
 - `housekeep/*`: temporary branches used to reconstruct and verify a cleaner canonical CR patch stack before any history replacement.
 - `align/*`: temporary branches created from a refreshed `upstream-main` and used to replay retained CRs onto a newer Pasta-Devs `main` baseline.
