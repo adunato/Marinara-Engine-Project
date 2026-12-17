@@ -1,6 +1,6 @@
 # CR079: Otome Hearth Real-Setting Looks
 
-Status: Approved for implementation (2026-12-17, user instruction). The scope, engine and setting choices below are the ones the user had recommended to them; the user told the agent to update the CR to do everything.
+Status: Implemented and integrated (2026-12-17). Approved by user instruction on the same date. Otome Hearth 0.49.6 is published on the Agents fork; the Engine installer fix is integrated into local `main` and published on its change branch. The local remover is installed and verified. See `VALIDATION.md` for checks and remaining manual validation.
 Owner: two repositories.
 - Marinara-Agents fork (`adunato/Marinara-Agents`), for Otome Hearth.
 - Marinara-Engine (nested app repository), for the AI background remover installer.
@@ -60,8 +60,10 @@ A3. **Cut-out engine** (`server/src/services/otome-forge/art/cutout.ts`, ~line 9
 - A missing or failing remover then returns an error, never a colour-keyed result.
 - The add-on already records that as a failed cut-out, and Home shows the uncut look.
 - Update the adjacent comment, which explains the flat-matte reasoning.
+- Implementation clarification: this helper also cleans stickers, kittens and figurines. Route those matte images through their existing built-in/legacy-auto path; request AI only for looks and their expressions. If the host's cleanup revision is unavailable, fail a look cut-out instead of requesting `auto`.
 
 A4. **Speaker-sprite cut-out** (`client/src/features/otome-forge/hooks/use-sprite-display.ts`, ~line 59). Same change from `"builtin"` to `"backgroundremover"`.
+- Fail the cut-out when cleanup status is unavailable rather than requesting `auto`; the original look remains visible.
 
 A5. **Tests.** Update the existing Otome Hearth tests that assert the look framing, the look negative and the cut-out engine.
 

@@ -62,6 +62,16 @@
 
 See the HLD's Validation section.
 
+Implementation clarifications (2026-12-17):
+- Worktrees used `C:/Users/danie/.codex/worktrees/cr079/Marinara-Engine` and `C:/Users/danie/.codex/worktrees/cr079/Marinara-Agents` so they could be attached to Codex. Both were committed, validated and removed.
+- Scratch installer data stays inside the parent workspace's `.tmp/`, following its filesystem boundary. Automatic approval review blocked its deletion; see `VALIDATION.md`.
+- The shared cut-out queue also serves flat-matte art. It now carries an optional engine choice, with matte URLs identified by the figurine, kitten and mixed sticker callers. These art types retain their existing cleanup behavior.
+- Real-setting looks fail closed when the cleanup revision is unknown or too old, including after a browser status-request failure. They never request legacy `auto` cleanup.
+- The original experimental real-setting image is unavailable. The runtime check uses an existing local Otome look, as the user allowed.
+- Both forks have GitHub issues disabled. The existing CR documents remain the tracking source.
+
+Exact completion evidence is recorded in `VALIDATION.md` and the replay contract in `ALIGNMENT.md`.
+
 ## Rollback
 
 - **Part A:** revert the commit on fork `main`, rebuild, regenerate `fork-catalog/`, then reinstall the previous Otome Hearth version.
