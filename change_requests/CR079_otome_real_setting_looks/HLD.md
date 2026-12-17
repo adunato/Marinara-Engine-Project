@@ -1,69 +1,107 @@
 # CR079: Otome Hearth Real-Setting Looks
 
-Status: Draft. Awaiting user approval.
-Owner: Marinara-Agents fork (`adunato/Marinara-Agents`)
-Scope: Otome Hearth paints character looks in a real setting instead of on a flat chroma or grey backdrop. Their cut-outs are made by Marinara's AI background remover instead of colour keying.
+Status: Approved for implementation (2026-12-17, user instruction). The scope, engine and setting choices below are the ones the user had recommended to them; the user told the agent to update the CR to do everything.
+Owner: two repositories.
+- Marinara-Agents fork (`adunato/Marinara-Agents`), for Otome Hearth.
+- Marinara-Engine (nested app repository), for the AI background remover installer.
+
+Scope:
+- Otome Hearth paints character looks in a real setting instead of a flat chroma backdrop.
+- Their cut-outs use Marinara's AI background remover.
+- Marinara's remover installer installs a PyTorch that can load the remover's model.
+- The remover is installed into the user's Marinara.
 
 ## Problem
 
-Otome Hearth (`otome-forge`) paints every character look (portrait, outfit, side sprite, banner look) on a flat backdrop. `lookFraming` in `prompts.ts` appends `plain flat solid chroma <green|magenta|cyan> #XXXXXX background`, and every look call site passes `matte: true`. The add-on then asks Marinara to cut the person out with `engine: "builtin"` (`art/cutout.ts`): colour keying of that flat backdrop.
+Otome Hearth (`otome-forge`) paints every character look (portrait, outfit, side sprite, banner look) on a flat backdrop.
+- `lookFraming` in `prompts.ts` appends `plain flat solid chroma <green|magenta|cyan> #XXXXXX background`.
+- Every look call site passes `matte: true`.
+- The add-on then asks Marinara to cut the person out with `engine: "builtin"` in `art/cutout.ts`. That is colour keying of the flat backdrop.
 
-Evidence, gathered 2026-12-17 with Krea 2 Turbo, the Krea 2 Identity Edit LoRA, Beth's avatar and a fixed seed. Quality was judged by the user.
-
+Evidence, gathered 2026-12-17. The setup was Krea 2 Turbo plus the Krea 2 Identity Edit LoRA, Beth's avatar and a fixed seed. The user judged quality.
 - Otome's exact look prompt on its chroma backdrop: the person is degraded, faces included.
-- The same prompt with the add-on's own grey wording (`plain flat mid-grey background`): also degraded.
+- The same prompt with the add-on's grey wording (`plain flat mid-grey background`): also degraded.
 - The same prompt with the backdrop phrase replaced by `standing in a softly lit room, daylight from a window, background slightly out of focus`: good.
-- Natural prompt plus real scene, and tag prompt plus real scene: good. Natural prompt plus chroma: degraded.
 - Marinara's built-in colour keying on today's looks: poor.
-- Marinara's AI remover (`backgroundremover`, U²-Net, run through Marinara's own `removeSpriteBackgroundPng` with `engine: "backgroundremover"`) on the real-setting look: good cut-out.
+- Marinara's AI remover on the real-setting look: good cut-out. The remover is `backgroundremover` (U²-Net), run through Marinara's own `removeSpriteBackgroundPng` with `engine: "backgroundremover"`.
 
-Expressions are edits of the look whose prompt preserves its background. They inherit whatever backdrop the look has.
+Expressions are edits of the look, and their prompt preserves its background. They inherit the look's setting.
+
+Marinara's remover is optional. It is installed by `pnpm backgroundremover:install` (`scripts/install-backgroundremover.mjs`). That script installs unpinned `torch`/`torchvision`, which today means 2.16.
+- `backgroundremover` 0.4.5 loads `u2net.pth` with `torch.load` and no `weights_only` argument.
+- PyTorch ≥ 2.6 defaults to `weights_only=True` and refuses that old-format checkpoint (`_pickle.UnpicklingError`, observed 2026-12-17).
+- Marinara's managed-cache code reads that as a corrupt model, deletes it, re-downloads it, fails again, then falls back to colour keying. So a fresh install never works.
 
 ## Goals
 
 - Character looks are painted in a real, softly lit setting, never on a flat backdrop.
 - Their cut-outs come from Marinara's AI background remover.
-- Nothing changes for other art (places, CGs, keepsakes, selfies, couple photos).
+- `pnpm backgroundremover:install` produces a remover that loads its model, with no extra settings.
+- The user's Marinara has the remover installed.
+- Nothing changes for other art: places, CGs, keepsakes, selfies, couple photos, stickers, kittens and figurines.
 
 ## Proposed solution
 
-### Look prompt (`prompts.ts`)
+Paths in Part A are relative to `packages/otome-forge/src/engine/packages/` in Marinara-Agents.
 
-- `lookFraming` returns `full body, standing, neutral pose, standing in a softly lit room, daylight from a window, background slightly out of focus` whether or not `matte` is set. `lookMatte`/`MATTES` stop being used for looks.
-- The look negative drops `MATTE_NEGATIVE` (`cast shadow, floor shadow, gradient background, colour spill`) and `busy background, scenery`. Both push the model back towards a flat backdrop.
+### Part A: Otome Hearth (Marinara-Agents fork)
 
-### Cut-out engine (`art/cutout.ts`)
+A1. **Look backdrop** (`server/src/services/otome-forge/prompts.ts`, `lookFraming`, ~line 6608).
+- Return `full body, standing, neutral pose, standing in a softly lit room, daylight from a window, background slightly out of focus` for every look, whether or not `matte` is set.
+- `lookMatte`/`MATTES` stay; stickers, kittens and figurines still use them.
+- `LOOK_FRAMING` (the grey variant) becomes the same room phrase, or is removed if unused.
 
-- `cutOut` requests `engine: "backgroundremover"` instead of `"builtin"` for revision ≥ 2. If the remover is missing or fails, Marinara returns an error rather than a colour-keyed result. The add-on already records that as a failed cut-out, and Home shows the uncut look.
-- The client's `use-sprite-display.ts` makes the same choice for speaker sprites, so it changes the same way.
+A2. **Look negative** (same file).
+- The look path (~line 6765) stops adding `MATTE_NEGATIVE` (`cast shadow, floor shadow, gradient background, colour spill`).
+- It also stops adding `busy background, scenery`.
+- `LOOK_NEGATIVE` is shared with figurines (~line 7216), so split it: figurines keep the current list, and looks get the list without those two tags.
 
-### Release
+A3. **Cut-out engine** (`server/src/services/otome-forge/art/cutout.ts`, ~line 99). Request `engine: "backgroundremover"` where it now requests `"builtin"` (revision ≥ 2).
+- A missing or failing remover then returns an error, never a colour-keyed result.
+- The add-on already records that as a failed cut-out, and Home shows the uncut look.
+- Update the adjacent comment, which explains the flat-matte reasoning.
 
-- Bump the Otome Hearth patch version, rebuild with the repository's builders, regenerate `fork-catalog/` (as in CR077 and CR078).
+A4. **Speaker-sprite cut-out** (`client/src/features/otome-forge/hooks/use-sprite-display.ts`, ~line 59). Same change from `"builtin"` to `"backgroundremover"`.
 
-## Decisions for the user
+A5. **Tests.** Update the existing Otome Hearth tests that assert the look framing, the look negative and the cut-out engine.
 
-1. **Scope.** Stickers, kittens and figurines also use the chroma backdrop (`prompts.ts` lines ~7109, 7162, 7209). No evidence was gathered for them. Proposed: looks only.
-2. **Engine choice.** `"backgroundremover"` (proposed: deterministic, a missing remover shows the uncut look) or `"auto"`. With `"auto"`, a missing remover falls back to colour keying, which on a room background gives a bad cut-out.
-3. **Setting wording.** One fixed room phrase for every look (proposed, the tested one), or a setting that follows the character's world.
+A6. **Release.**
+- Bump the Otome Hearth patch version in `scripts/build-feature-packages.mjs` and add a changelog entry.
+- Rebuild with `node scripts/build-feature-packages.mjs otome-forge`.
+- Regenerate `fork-catalog/` with `node scripts/build-fork-catalog.mjs`, as in CR077 and CR078.
 
-## Dependency outside this CR: Marinara's AI remover
+### Part B: Remover installer (Marinara-Engine)
 
-- The user installs it once with `pnpm backgroundremover:install` in Marinara-Engine.
-- On today's PyTorch (2.16), `backgroundremover` 0.4.5 cannot load its `u2net.pth`: PyTorch ≥ 2.6 refuses old-format checkpoints by default. Marinara then silently falls back to colour keying.
-- The test worked with `TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD=1`. Marinara passes its environment to the remover, so the user adds that line to the Engine `.env` (agents do not open `.env`).
-- A durable Engine fix (pin `torch<2.6` in `scripts/install-backgroundremover.mjs`) would be a separate Marinara-Engine CR. The Engine fork is currently parked at upstream.
+B1. **`scripts/install-backgroundremover.mjs`, `torchInstallArgs`.** Pin `torch<2.6` and `torchvision<0.21` in all three branches: CPU index, macOS, and a custom `BACKGROUNDREMOVER_TORCH_INDEX_URL`.
+- Add a comment giving the reason: backgroundremover's `torch.load` and the `weights_only` default since 2.6.
+- Leave `BACKGROUNDREMOVER_SKIP_TORCH` unchanged.
+- Rerunning the installer over an existing venv downgrades torch, which repairs existing installs.
+
+B2. **`docs/TROUBLESHOOTING.md`** (the backgroundremover section, ~line 270). Add one line: the installer pins PyTorch below 2.6 because newer versions cannot load the remover's model; run `pnpm backgroundremover:reinstall` to repair an older install.
+
+### Part C: Install into the user's Marinara
+
+C1. **Run the installer.** After Part B is merged into nested `main`, run `pnpm backgroundremover:install` in the primary `Marinara-Engine/` checkout.
+- The user has Python 3.12 and 3.13, not 3.9–3.11, so pass `PYTHON=<path of py -3.12>`.
+- torch 2.5.x has CPU wheels for 3.12.
+- The install goes into Marinara's data folder (`packages/server/data/background-remover`).
+
+C2. **Restart Marinara** if it is running, so its cleanup status sees the remover.
 
 ## Risks
 
-- **Expressions** keep the room background, so their cut-outs also depend on the AI remover. The CPU run takes a few seconds per image.
-- **Uncut looks** now show a room wherever the add-on falls back to them (Home while a cut-out is pending or failed, phone stickers).
-- **Existing art** is unchanged. Each character needs repainting to benefit.
+- **Expressions** keep the room background, so their cut-outs also depend on the AI remover. CPU runs take seconds per image.
+- **Uncut looks** now show a room wherever the add-on falls back to them: Home while a cut-out is pending or failed, and phone stickers.
+- **Existing art** is unchanged. Each character must be repainted to benefit.
 - **Cut-out quality** was checked on one look only. Hair and loose clothing edges vary.
-- **Security.** The remover's model is only loadable with PyTorch's weights-only check disabled (user decision, 2026-12-17).
+- **Pinned PyTorch.** torch 2.5 stops receiving fixes. The pin can be lifted once `backgroundremover` passes `weights_only=False` or ships a new-format checkpoint.
+- **Remover missing elsewhere.** Users of the fork add-on without the remover get no cut-outs: the uncut look is shown instead of a colour-keyed one.
 
 ## Validation
 
-- Update the existing Otome Hearth prompt and cut-out tests for the new framing, negative and engine; run the otome suite and the repository gates used in CR077.
-- Render check: a repainted look through the user's ComfyUI connection, its cut-out, and one expression. The user judges the quality.
-- Manual (user): update Otome Hearth from the fork catalogue, repaint a character, check Home and the reader sprites.
+- **Part A.** Run the updated Otome Hearth tests and the otome suite. Run the repository gates used in CR077: `npm run check`, `node scripts/test-catalog-lanes.mjs`, `node scripts/validate-package-locales.mjs`, `node scripts/validate-catalog.mjs` and `node scripts/tests/catalog-release-notes.regression.mjs`.
+- **Part B.** In a scratch `DATA_DIR`, the patched installer completes and `python -c "import torch; print(torch.__version__)"` reports 2.5.x. In Marinara-Engine, `pnpm check` or a focused lint of the script is enough.
+- **Part C.**
+  - Run Marinara's `removeSpriteBackgroundPng(<real-setting look>, 35, "backgroundremover")` from the primary checkout's built server, with no extra environment variables. It returns `engine: "backgroundremover"` and a transparent PNG.
+  - `GET /api/sprites/cleanup/status` reports the remover as available.
+- **Manual (user).** Update Otome Hearth from the fork catalogue, repaint a character, then check its look, an expression, Home and the reader sprites.
