@@ -17,6 +17,16 @@ This file is a thin maintainer note for Codex. The application repository lives 
 - Run `pnpm db:push` when server or database changes need schema verification.
 - Run `pnpm version:check` when you touch release metadata, version-bearing files, or README release references.
 
+## Explaining the Application to the User
+
+When the user asks how something works, assume they do not know the codebase, the UI, or the game's internals. That is why they are asking.
+
+- Start from what they see and do as a player, then explain what happens behind it, in order.
+- Name who does each thing: the user, the AI model, or the game software. Do not write "the GM is told"; say who tells it, when, and how.
+- Explain an internal concept (GM, tag, tracker, agent, node) in plain words before using its name, or leave it out.
+- For any case you mention, say how the user would get into it, with an example from their own game when possible.
+- Keep it balanced: give the background the question needs and no more. Do not talk down, tour the code, or propose changes they did not ask for.
+
 ## Repo-Specific Cautions
 
 - Keep edits non-destructive. Do not revert unrelated work in the tree.
