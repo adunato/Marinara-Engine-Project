@@ -4,20 +4,20 @@ Status: Implemented and merged into local fork `main` (2026-12-27). Approved by 
 
 ## Problem
 
-Creating a game asks the model for a short profile of each character, stored with the game and sent next to the character card on every turn. The prompt asked for "creative content" and an "optional flaw/temptation", with no rule to respect the card, so a profile could contradict it. Example: one had Beth joking when tense or hurt, while her card says the jokes stop.
+Creating a game asks the model for a short profile of each character, stored with the game and sent next to the character card on every turn. The prompt asked for "creative content" and an "optional flaw/temptation", with no rule about the card, so a profile could contradict it. Example: one had Beth joking when tense or hurt, while her card says the jokes stop. A first version told the model to copy from the card; that removed the contradiction but only duplicated the card, so the user rejected it.
 
 ## Canonical change
 
-- Marinara-Engine `498f841dc2` on `change/CR081-game-setup-card-fidelity` (published), merged into local `main` as `308a2efb6c`. Remote `origin/main` stays parked.
+- Marinara-Engine `498f841dc2` (superseded wording) and `0a3807a912` (final wording) on `change/CR081-game-setup-card-fidelity` (published), merged into local `main` as `308a2efb6c` and `64b1072997`. Remote `origin/main` stays parked.
 
 ## Behavior to retain
 
 In `buildSetupPrompt`, `packages/server/src/services/game/gm-prompts.ts`:
 
-- The character card is the only authority on personality and speech; only the character's role and stake in the story may be new.
-- Abilities are practical skills stated in the card, never personality or humour. Strengths and weaknesses come from the card.
-- Voice copies the card's own description of how the character speaks.
-- Temptation is something in the story, not a new personality flaw.
+- Every profile field stays and complements the card: it says what is new in this story (role, advantages, problems, goals) and never repeats or changes the card's personality, speech, background or looks.
+- Strengths and weaknesses are advantages and problems of the character's position, not traits.
+- Voice is how they address others here and the terms their role uses, not their tone or manner.
+- Temptation is an offer or shortcut in the story, not a flaw.
 
 Fields, structure and parsing are unchanged. The prompts for recruiting or regenerating a character and for ending a session are unchanged. Existing games keep their saved profiles.
 
