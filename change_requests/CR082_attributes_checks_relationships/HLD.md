@@ -1,6 +1,6 @@
 # High-Level Design: CR082 Attributes, checks and relationships for Game Mode
 
-**Status:** Draft, awaiting user approval
+**Status:** Approved by the user 2026-12-27, with the prototype stage and model test removed at their request
 **Repository:** Marinara-Agents fork (new add-on). No Marinara Engine changes.
 **Working name:** Traits and Ties (package id `traits-and-ties`)
 
@@ -187,35 +187,23 @@ It is published through the existing fork catalogue.
 
 ## 11. Risks
 
-1. **The narrator may not use the tool reliably.** This is the largest risk. Marinara's own instructions still describe the old check tag, and an add-on can argue against them but not remove them. Stage 1 tests this before anything else is built.
-2. **The narrator may ask for too many or too few checks.** The wording of the instructions is tuned in stage 1.
+1. **The narrator may sometimes use the old check tag.** Marinara's own instructions still describe it, and an add-on can argue against them but not remove them. The add-on's instructions say to use the tool instead. If it still happens in play, the wording is adjusted.
+2. **The narrator may ask for too many or too few checks.** This is also adjusted through the wording.
 3. **A turn with a check costs more.** The second request sends the story again, so input roughly doubles for that turn.
-4. **No existing add-on in our repository uses tools yet,** so there is no working example to follow.
 
-## 12. Delivery Stages
+## 12. Delivery
 
-**Stage 1: prototype.** The check tool, the check card and fixed values for the player and one character. No generated values and no review screen.
-
-The user plays 20 prepared messages, 10 that need a check and 10 that do not. Stage 2 starts only if:
-
-- at least 8 of the 10 use the tool with a sensible skill and target;
-- no more than 2 of the other 10 cause a check;
-- no more than 1 of the 20 uses the old check tag;
-- every scene matches its result.
-
-If it fails, the instructions are adjusted and tested again. If it still fails, the design comes back to the user before more is built.
-
-**Stage 2: full add-on.** Generated values, review screen, relationships and panel, saved history, and clearing of the text abilities.
+The add-on is built and delivered as one change. There is no separate prototype and no test of the AI model.
 
 ## 13. Validation Considerations
 
 - **Automated:** difficulty and result calculations, value limits, validation of the AI's generated values, repeated checks, regenerating and switching replies, branches, checkpoints, and other chats being left alone.
 - **Integration:** the tool running through Marinara's real tool loop with a scripted AI reply.
-- **Manual (user):** the stage 1 test, then one new game from setup through several turns, a regenerated reply and a session end.
+- **Manual (user):** one new game from setup through several turns, a regenerated reply and a session end.
 
 ## 14. Open Questions
 
-None that block the design. The numbers in the rules (starting difficulty, easy/normal/hard, size of changes) are starting points to tune in stage 1.
+None that block the design. The numbers in the rules (starting difficulty, easy/normal/hard, size of changes) are starting points to tune after playing.
 
 ## 15. Design Summary
 
@@ -224,4 +212,4 @@ None that block the design. The numbers in the rules (starting difficulty, easy/
 - The AI chooses the skill and target. Code decides difficulty, roll, result and relationship changes.
 - Every calculation is visible to the player.
 - The map button, story clocks and other widgets are not available in these games in this version.
-- A small prototype must pass a defined test before the rest is built.
+- Built as one change, with no prototype stage.
