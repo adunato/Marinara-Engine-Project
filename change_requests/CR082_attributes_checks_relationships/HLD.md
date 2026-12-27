@@ -1,6 +1,6 @@
 # High-Level Design: CR082 Attributes, checks and relationships for Game Mode
 
-**Status:** Approved by the user 2026-12-27, including the Marinara Engine change. Details marked *(planning)* were settled while writing the implementation plan, and *(build)* while building.
+**Status:** Approved by the user 2026-12-27, including the Marinara Engine change. Details marked *(planning)* were settled while writing the implementation plan, and *(build)* while building. **Simplified on 2026-12-27 after the user played 0.1.0** (add-on 0.2.0): skills, relationship events, the opposing attribute, easy/normal/hard and relationships between characters were removed. The user had not asked for them. The engine change is unaffected.
 **Repositories:** Marinara-Agents fork (new add-on) and Marinara Engine fork (general settings the add-on uses)
 **Working name:** Traits and Ties (package id `traits-and-ties`)
 
@@ -10,9 +10,9 @@ A new Game Mode add-on that:
 
 1. replaces the text character sheet with numeric attributes, for the player and the characters;
 2. works out the difficulty of dice checks with fixed rules instead of letting the AI choose a number;
-3. replaces the single "Bonds" value with several relationship values per person, which affect checks and change by fixed rules.
+3. replaces the single "Bonds" value with three values for how each character feels about the player, which affect checks and change by fixed rules.
 
-The AI invents the attributes, skills and relationship types for each new game, so they fit that world. A school game might get Charm and Rivalry; a horror game might get Composure and Suspicion.
+The AI chooses the attributes and relationship types for each new game, so they fit that world. Each is one everyday English word, such as Charm, Courage, Trust or Jealousy.
 
 The AI decides **what** is happening. The add-on decides the **numbers**, and shows its working on screen.
 
@@ -38,12 +38,12 @@ Marinara Engine gets a small, general change: an add-on can declare that it hand
 
 ### Functional requirements
 
-- Attributes, skills, relationship types and relationship events are created by the AI after the world exists. None are hard-coded.
+- Attributes and relationship types are created by the AI after the world exists. None are hard-coded. Names are single everyday words.
 - The player's persona and every party member have numeric attributes. They replace the text abilities, strengths and weaknesses.
 - The player can review and edit the generated values before the game starts.
-- The narrator decides when a check is needed and picks a skill from the game's list.
+- The narrator decides when a check is needed and picks one attribute and one relationship. Those two decide the chances.
 - Code calculates the difficulty, rolls the dice and decides the result.
-- Relationships have several values per person, affect checks, and change by fixed amounts.
+- Relationships exist only between the player and each character. They have three values, affect checks, and change by fixed amounts.
 - The player can see the full calculation for every check.
 - Marinara's own dice instructions are never sent to the AI in these games, and its story dice never roll.
 - The map, party bar, widgets and story clocks stay available.
@@ -61,9 +61,9 @@ Marinara Engine gets a small, general change: an add-on can declare that it hand
 | | Before | After |
 |---|---|---|
 | Character sheet | Text lists that do not affect dice | Numeric attributes that affect every check |
-| Skill | Any name the narrator writes | One from this game's list |
-| Difficulty | Number chosen by the narrator | Calculated from attributes and relationships |
-| Bonus | Hidden combat stat | The attribute that matches the skill |
+| What is tested | Any skill name the narrator writes | One attribute and one relationship from this game's lists |
+| Difficulty | Number chosen by the narrator | Calculated from the relationship |
+| Bonus | Hidden combat stat | The attribute the narrator picked |
 | Scene | Success and failure versions, one discarded | One version, written after the result is known |
 | Relationships | One value, changed freely, no effect on checks | Several values, changed by fixed rules, used in checks |
 | On screen | Total, one bonus and one difficulty | Every number and where it came from |
@@ -89,13 +89,13 @@ Marinara's inventory setting is extended into a set of parameters:
 | `inventory` (exists) | The add-on handles items | Not set, Marinara keeps it |
 | `checks` | The add-on handles checks and all story dice | Set |
 | `checks.tool` | The add-on tool the AI calls for a check | The check tool |
-| `checks.instructions` | Text that takes the place of Marinara's dice instructions | How to use the tool, plus this game's skill list |
+| `checks.instructions` | Text that takes the place of Marinara's dice instructions | How to use the tool, plus this game's attributes and relationships |
 | `reputation` | The add-on handles relationships and reputation | Set |
 | `keepOnScreen` | Built-in screen parts that stay visible: map, party bar, widgets, story clocks. Declared beside the ownership settings, not inside them *(build)* | All four |
 
 If a parameter is not set, Marinara behaves exactly as it does today.
 
-**Ownership is fixed; only the text varies.** Everything except `checks.instructions` is written in the add-on's own description file (its manifest). The instructions come from the add-on's code each turn, because skills differ by game. If that code fails or is slow, the turn has no check instructions, but the old dice do not come back.
+**Ownership is fixed; only the text varies.** Everything except `checks.instructions` is written in the add-on's own description file (its manifest). The instructions come from the add-on's code each turn, because the lists differ by game. If that code fails or is slow, the turn has no check instructions, but the old dice do not come back.
 
 Only the Experience selected for a game can use these parameters, and only in that game.
 
@@ -105,15 +105,15 @@ Only the Experience selected for a game can use these parameters, and only in th
 
 1. The user selects Traits and Ties in the setup wizard. Everything else in the wizard works as today.
 2. Marinara creates the world, as today.
-3. The add-on makes **one AI request** containing the finished world, characters and persona. The reply lists attributes, skills, relationship types, relationship events and everyone's starting values.
-4. Code checks the reply: names match real characters, every skill points to a real attribute, and values are in range.
+3. The add-on makes **one AI request** containing the finished world, characters and persona. The reply lists 4 to 6 attributes, 3 relationship types and everyone's starting values.
+4. Code checks the reply: names match real characters, every attribute and relationship is a single word, and values are in range.
 5. The review screen opens. The user edits, regenerates or accepts.
 6. The add-on saves the values and clears the text abilities, strengths and weaknesses. Start Game becomes available.
 
 ### Flow B: a turn with a check
 
 1. The user types: "I tell Mira she looks nice, hoping she'll go out with me."
-2. **AI request 1.** The narrator receives the normal prompt with the add-on's check instructions in place of Marinara's, and the check tool. It replies with a tool request: Flirtation, aimed at Mira.
+2. **AI request 1.** The narrator receives the normal prompt with the add-on's check instructions in place of Marinara's, and the check tool. It replies with a tool request: Charm and Attraction, aimed at Mira.
 3. **Add-on code.** It calculates the difficulty, rolls, decides the result and applies the fixed relationship change.
 4. **AI request 2.** The narrator receives the result and writes one scene to match.
 5. The card and the updated relationships appear with the reply.
@@ -122,32 +122,19 @@ Only the Experience selected for a game can use these parameters, and only in th
 
 The narrator answers request 1 with the scene. There is no second request.
 
-### Flow D: something important happens without a check
-
-The narrator can add one hidden tag to its normal reply, naming who was affected and an event from the game's list, such as "promise broken". Marinara removes the tag from the text and passes it to the add-on, which applies the fixed change. This makes no extra request. Marinara accepts one such tag per reply.
-
 ### Rules
 
 Attributes run from 1 to 10, with 5 as average. Relationship values run from 0 to 10.
 
 **Bonus** = attribute − 5.
 
-**Difficulty when someone opposes the action:**
-
-| Part | Amount |
-|---|---|
-| Starting difficulty | 10 |
-| Their opposing attribute | attribute − 5 |
-| Relationship value that helps this skill | minus half the value, rounded down |
-| Relationship value that hinders this skill | plus half the value, rounded down |
-
-The final difficulty is kept between 5 and 20.
-
-**Difficulty when nobody opposes the action:** the narrator chooses easy (8), normal (12) or hard (16).
+**Difficulty** = 12, minus half the relationship value, rounded down. For a bad feeling, such as Jealousy, half is added instead. When the attempt is not about anyone, or a character attempts it instead of the player, the difficulty is 12.
 
 **Result:** d20 + bonus. Equal to or above the difficulty is a success. A 1 or a 20 has no special effect.
 
-**Example.** The player's Charm is 6. Mira's Insight is 7, her attraction 4 and her rivalry 2. Difficulty is 10 + 2 − 2 + 1 = **11**. A roll of 14 + 1 = **15**, a success. Mira's attraction rises from 4 to 5.
+**Afterwards** the relationship used gets better by 1 on a success and worse by 1 on a failure. Relationships change in no other way, except when the user edits them.
+
+**Example.** The player's Charm is 6 and Mira's Attraction is 4. Difficulty is 12 − 2 = **10**. A roll of 9 + 1 = **10**, a success. Mira's Attraction rises from 4 to 5.
 
 ## 6. Backend Changes
 
@@ -167,11 +154,10 @@ This applies to every way a game turn can start: the opening, normal messages, r
 ### Add-on
 
 - **World values request.** Uses Marinara's existing generation request for Experiences. That request has a size limit, so character text is shortened evenly to fit. An invalid reply is retried once, then shown as an error with a Retry button.
-- **Check tool.** Takes the skill, who attempts it (the player by default), the target if any, and easy/normal/hard if nobody opposes it. An unknown skill or character returns an error listing the valid names, so the narrator can correct itself.
+- **Check tool.** Takes the attribute, the relationship, who attempts it (the player by default) and the target if any. An unknown attribute, relationship or character returns an error listing the valid names, so the narrator can correct itself.
 - **Which reply a check belongs to** *(planning)*. Marinara tells the tool which reply is being written, so a regenerated reply starts from the right values.
 - **Repeated requests.** If the narrator asks for the same check twice while writing one reply, it gets the same result, so it cannot re-roll until it succeeds. A retry after a failed attempt keeps the die, but only the checks the retry asks for count *(build)*.
-- **Narrator instructions.** Supplied every turn: when a check is needed, how to use the tool, the skill and event lists, and current relationships for the people present. The AI is told the result, not the calculation.
-- **Relationship changes.** Each skill has fixed success and failure effects, and each event a fixed effect. Each effect changes one value by 1 or 2.
+- **Narrator instructions.** Supplied every turn: when a check is needed, how to use the tool, the two lists, and everyone's current values. The AI is told the result, not the calculation.
 - **Other chats** *(build)*. Marinara normally offers add-on tools in every chat while the add-on is installed. A tool declared under `checks` is the exception: the engine offers it only in that add-on's own games. If it is called elsewhere anyway, it changes nothing and replies that it is not available.
 
 ## 7. UI and User Experience Changes
@@ -180,14 +166,13 @@ This applies to every way a game turn can start: the opening, normal messages, r
 
 **Review screen (before Start Game).**
 - A table of attributes for the player and each party member, all editable.
-- The skill list, showing the attribute each skill uses and what opposes it.
-- Starting relationship values, all editable.
+- How each character feels about the player, all editable.
 - Regenerate and Accept buttons, plus loading and error states.
 
 **During play.**
 - **Existing screen.** The map, party bar, widgets and story clocks stay where they are. The add-on's panel is placed so it does not cover them.
 - **Player dice.** Marinara's own dice button is hidden in these games, because the add-on rolls. Its backup roll for unresolved checks is also switched off.
-- **Check card.** A short line with the reply, such as "Flirtation on Mira: 15 vs 11, success". Clicking it shows each part of the difficulty, the roll, the bonus and any relationship change.
+- **Check card.** A short line with the reply, such as "Charm and Attraction with Mira: 10 vs 10, success". Clicking it shows each part of the difficulty, the roll, the bonus and any relationship change.
 - **Characters and relationships panel.** Opened from a button. It shows attributes and relationship values, with the latest change marked.
 - **History.** Earlier checks can be opened again for as long as their reply is in the chat.
 
@@ -197,12 +182,13 @@ This applies to every way a game turn can start: the opening, normal messages, r
 
 | Data | Contents | Stored in |
 |---|---|---|
-| World rules | Attributes, skills, relationship types, events | The game's own record |
+| World rules | Attributes, relationship types | The game's own record |
 | Starting values and edits | The accepted starting values, and later edits by the user | The game's own record |
-| Checks and events | Each check's full calculation and effect, and each relationship event | On the reply itself, per version of that reply *(planning)* |
+| Checks | Each check's full calculation and effect | On the reply itself, per version of that reply *(planning)* |
 
 - **Current values are calculated, not stored** *(planning)*. They are the starting values, plus the effects saved on each reply shown in the chat, plus the user's edits. Regenerating, switching versions, branching and checkpoints therefore cannot leave the numbers out of step with the story. Marinara saves each check's result on its reply, which is one more small general addition.
-- **Relationships have a direction.** Mira's feelings about the player are separate from the player's feelings about Mira. The add-on stores how each character feels about the player and how party members feel about each other. It does not store the player's own feelings.
+- **Relationships are how each character feels about the player.** Nothing else is stored: not the player's own feelings, and not what characters feel about each other.
+- **Games made with 0.1.0** keep their attributes and what people feel about the player. The rest is ignored.
 - **Regenerating a reply** starts from the values before that reply and rolls again, so changes never add up twice.
 - **Switching between versions of a reply, branching or restoring a checkpoint** restores the values saved with the reply on screen. A restored checkpoint uses the values at the time it was saved, which Marinara records on the restore marker *(build)*.
 - **The user's own edits** stay when the reply they were made on is deleted *(build)*.
@@ -214,7 +200,7 @@ The per-game data above belongs to the add-on. The engine's only new record is t
 
 ## 9. Interfaces and Integrations
 
-The add-on uses these existing Marinara features: Experience setup and start preparation, Experience generation, add-on tools, add-on narrator instructions, and narrator tags. It needs permission to read and write chats, add narrator instructions, provide tools and draw UI.
+The add-on uses these existing Marinara features: Experience setup and start preparation, Experience generation, add-on tools and add-on narrator instructions. It needs permission to read and write chats, add narrator instructions, provide tools and draw UI.
 
 The new parameters are a new version of Marinara's add-on interface. The add-on requires that version, so it cannot be installed on a Marinara without them.
 
@@ -230,8 +216,7 @@ The add-on is published through the existing fork catalogue. The engine change i
 | The add-on's code fails or is slow during a turn | No check is available that turn. The old dice do not come back. |
 | The add-on is uninstalled | Marinara handles the game normally again, including its own dice. |
 | The narrator describes an uncertain action without a check | Nothing is rolled. This is an AI judgement error. |
-| The narrator forgets a relationship tag | Relationships do not change. The user can edit the value. |
-| The game screen is closed while a reply is being written | Nothing is lost. Checks and relationship tags are saved with the reply. |
+| The game screen is closed while a reply is being written | Nothing is lost. Checks are saved with the reply. |
 | The reply is stopped or fails after the roll | The roll is kept and reused when the turn is retried. |
 | The game uses a Marinara ruleset | Not supported. The review screen says so, because the ruleset has its own checks and stats. |
 | Multiplayer room | Not available. Marinara does not run Experiences or add-on tools there. |
@@ -255,14 +240,14 @@ One change request covers both repositories. The engine change is built first, t
 
 ## 14. Open Questions
 
-None that block the design. The numbers in the rules (starting difficulty, easy/normal/hard, size of changes) are starting points to tune after playing.
+None that block the design. The numbers in the rules (starting difficulty, size of changes) are starting points to tune after playing.
 
 ## 15. Design Summary
 
 - One new Experience add-on, plus a small general engine change.
 - The engine only needs to know that an add-on handles checks and reputation. All rules stay in the add-on.
 - One extra AI request when the game is created, and normally one more on turns that need a check.
-- The AI chooses the skill and target. Code decides difficulty, roll, result and relationship changes.
+- The AI chooses the attribute, the relationship and the target. Code decides difficulty, roll, result and relationship changes.
 - Marinara's dice instructions are never sent in these games, and its story dice cannot roll.
 - Every calculation is visible to the player.
 - The map, party bar, widgets and story clocks stay.
