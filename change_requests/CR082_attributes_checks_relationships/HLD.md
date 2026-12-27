@@ -1,6 +1,6 @@
 # High-Level Design: CR082 Attributes, checks and relationships for Game Mode
 
-**Status:** Revised 2026-12-27 at the user's direction. It now includes a small Marinara Engine change. Awaiting approval to build.
+**Status:** Approved by the user 2026-12-27, including the Marinara Engine change. Details marked *(planning)* were settled while writing the implementation plan.
 **Repositories:** Marinara-Agents fork (new add-on) and Marinara Engine fork (general settings the add-on uses)
 **Working name:** Traits and Ties (package id `traits-and-ties`)
 
@@ -162,12 +162,13 @@ The final difficulty is kept between 5 and 20.
 
 **When the add-on handles reputation:** the reputation instruction is left out, a leftover reputation tag changes nothing, and world creation is not asked to design a Bonds widget. Other widgets are still created.
 
-This applies to every way a game turn can start: the opening, normal messages, retry, regenerate, choices, item use, timed prompts and the end of a fight. The prompt preview shows the same text that is sent.
+This applies to every way a game turn can start: the opening, normal messages, retry, regenerate, choices, item use, timed prompts and the end of a fight. 
 
 ### Add-on
 
 - **World values request.** Uses Marinara's existing generation request for Experiences. That request has a size limit, so character text is shortened evenly to fit. An invalid reply is retried once, then shown as an error with a Retry button.
 - **Check tool.** Takes the skill, who attempts it (the player by default), the target if any, and easy/normal/hard if nobody opposes it. An unknown skill or character returns an error listing the valid names, so the narrator can correct itself.
+- **Which reply a check belongs to** *(planning)*. Marinara tells the tool which reply is being written, so a regenerated reply starts from the right values.
 - **Repeated requests.** If the narrator asks for the same check twice while writing one reply, it gets the same result, so it cannot re-roll until it succeeds.
 - **Narrator instructions.** Supplied every turn: when a check is needed, how to use the tool, the skill and event lists, and current relationships for the people present. The AI is told the result, not the calculation.
 - **Relationship changes.** Each skill has fixed success and failure effects, and each event a fixed effect. Each effect changes one value by 1 or 2.
@@ -188,7 +189,7 @@ This applies to every way a game turn can start: the opening, normal messages, r
 - **Player dice.** Marinara's own dice button is hidden in these games, because the add-on rolls. Its backup roll for unresolved checks is also switched off.
 - **Check card.** A short line with the reply, such as "Flirtation on Mira: 15 vs 11, success". Clicking it shows each part of the difficulty, the roll, the bonus and any relationship change.
 - **Characters and relationships panel.** Opened from a button. It shows attributes and relationship values, with the latest change marked.
-- **History.** Earlier checks can be opened again, for as long as Marinara keeps the saved state (the latest 100 saved replies).
+- **History.** Earlier checks can be opened again for as long as their reply is in the chat.
 
 **Editing during play.** Values can be changed in the panel. Edits apply from the next check.
 
@@ -197,20 +198,21 @@ This applies to every way a game turn can start: the opening, normal messages, r
 | Data | Contents | Stored in |
 |---|---|---|
 | World rules | Attributes, skills, relationship types, events | The game's own record |
-| Current values | Everyone's attributes and relationships now | The game's own record, where the check tool can read them |
-| Per-reply history | Values before and after the reply, and its checks | Marinara's saved state for Experiences, tied to that reply |
+| Starting values and edits | The accepted starting values, and later edits by the user | The game's own record |
+| Checks and events | Each check's full calculation and effect, and each relationship event | On the reply itself, per version of that reply *(planning)* |
 
+- **Current values are calculated, not stored** *(planning)*. They are the starting values, plus the effects saved on each reply shown in the chat, plus the user's edits. Regenerating, switching versions, branching and checkpoints therefore cannot leave the numbers out of step with the story. Marinara saves each check's result on its reply, which is one more small general addition.
 - **Relationships have a direction.** Mira's feelings about the player are separate from the player's feelings about Mira. The add-on stores how each character feels about the player and how party members feel about each other. It does not store the player's own feelings.
 - **Regenerating a reply** starts from the values before that reply and rolls again, so changes never add up twice.
 - **Switching between versions of a reply, branching or restoring a checkpoint** restores the values saved with the reply on screen.
 - **New characters met during play** start with average attributes and neutral relationships at their first check. The user can edit them. This avoids an extra AI request.
 - **Session end.** Marinara rewrites character cards at the end of a session, which can bring back the text abilities. The add-on clears them again.
 
-The per-game data above belongs to the add-on. The engine stores nothing new. There is no database change and no migration. The add-on is available only for new games.
+The per-game data above belongs to the add-on. The engine's only new record is the check result on each reply. There is no database change and no migration. The add-on is available only for new games.
 
 ## 9. Interfaces and Integrations
 
-The add-on uses these existing Marinara features: Experience setup and start preparation, Experience generation, Experience saved state, add-on tools, add-on narrator instructions, and narrator tags. It needs permission to read and write chats, add narrator instructions, provide tools and draw UI.
+The add-on uses these existing Marinara features: Experience setup and start preparation, Experience generation, add-on tools, add-on narrator instructions, and narrator tags. It needs permission to read and write chats, add narrator instructions, provide tools and draw UI.
 
 The new parameters are a new version of Marinara's add-on interface. The add-on requires that version, so it cannot be installed on a Marinara without them.
 
@@ -226,7 +228,7 @@ The add-on is published through the existing fork catalogue. The engine change i
 | The add-on is uninstalled | Marinara handles the game normally again, including its own dice. |
 | The narrator describes an uncertain action without a check | Nothing is rolled. This is an AI judgement error. |
 | The narrator forgets a relationship tag | Relationships do not change. The user can edit the value. |
-| The game screen is closed while a reply with a relationship tag is being written | That tag is lost. The user can edit the value. |
+| The game screen is closed while a reply is being written | Nothing is lost. Checks and relationship tags are saved with the reply. |
 | The reply is stopped or fails after the roll | The roll is kept and reused when the turn is retried. |
 | The game uses a Marinara ruleset | Not supported. The review screen says so, because the ruleset has its own checks and stats. |
 | Multiplayer room | Not available. Marinara does not run Experiences or add-on tools there. |
