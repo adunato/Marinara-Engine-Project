@@ -1,7 +1,7 @@
 # High-Level Design: CR082 Attributes, checks and relationships for Game Mode
 
-**Status:** Approved by the user 2026-12-27, with the prototype stage and model test removed at their request
-**Repository:** Marinara-Agents fork (new add-on). No Marinara Engine changes.
+**Status:** Revised 2026-12-27 at the user's direction. It now includes a small Marinara Engine change. Awaiting approval to build.
+**Repositories:** Marinara-Agents fork (new add-on) and Marinara Engine fork (general settings the add-on uses)
 **Working name:** Traits and Ties (package id `traits-and-ties`)
 
 ## 1. Summary
@@ -16,6 +16,8 @@ The AI invents the attributes, skills and relationship types for each new game, 
 
 The AI decides **what** is happening. The add-on decides the **numbers**, and shows its working on screen.
 
+Marinara Engine gets a small, general change: an add-on can declare that it handles checks and reputation, and Marinara then leaves its own versions out. The engine contains nothing specific to this add-on.
+
 ## 2. Current State
 
 **Character sheet.** World creation writes short text lists of abilities, strengths and weaknesses for each character. They largely repeat the character card and do not affect dice.
@@ -29,6 +31,7 @@ The AI decides **what** is happening. The add-on decides the **numbers**, and sh
 - An *Experience* is an add-on that is selected in the game setup wizard and stays with that game. It can draw inside the game screen and hold back Start Game while it prepares.
 - An add-on can offer the narrator a *tool*. The narrator asks for it, Marinara runs the add-on's code, and the narrator is called again with the result. The built-in `roll_dice` tool works the same way. Add-on tools are always offered, whatever the user's tool settings, if the AI provider supports tools.
 - An add-on can add text to the narrator's instructions every turn.
+- An Experience can already tell Marinara that it handles **inventory**, and Marinara then leaves its inventory instructions out. No such setting exists for checks, reputation or the parts of the screen that are hidden.
 - An Experience can save its own state against each reply. That state follows regenerated replies, branches and checkpoints.
 
 ## 3. Requirements
@@ -42,13 +45,16 @@ The AI decides **what** is happening. The add-on decides the **numbers**, and sh
 - Code calculates the difficulty, rolls the dice and decides the result.
 - Relationships have several values per person, affect checks, and change by fixed amounts.
 - The player can see the full calculation for every check.
+- Marinara's own dice instructions are never sent to the AI in these games, and its story dice never roll.
+- The map, party bar, widgets and story clocks stay available.
 
 ### Constraints
 
-- Add-on only, with no Marinara Engine changes.
+- Engine changes are general settings that any add-on can use. Attributes, difficulty rules and relationships stay in the add-on.
 - A turn without a check makes no extra AI request. A turn with a check normally makes one extra.
 - Existing games and games without the add-on do not change.
-- Combat, items, sessions, world creation and narration stay as they are.
+- The combat screen, items, sessions, world creation and narration stay as they are. The combat screen keeps its own dice.
+- Random amounts in the story, such as damage or gold, do not need dice. The narrator may choose them.
 
 ## 4. Expected Outcome
 
@@ -68,27 +74,32 @@ The AI decides **what** is happening. The add-on decides the **numbers**, and sh
 
 Only an Experience can draw inside the game screen and hold back Start Game for the review. An ordinary add-on would be limited to the Chat Settings panel.
 
-The cost: Marinara hides the party bar, map button, on-screen widgets and story clocks while an Experience that draws its own screen runs the game. The add-on supplies its own party and relationship panel. **The map button, story clocks and other widgets are not available in these games in this version.**
+Marinara currently hides the party bar, map, on-screen widgets and story clocks for any Experience that draws its own screen. The engine change lets the add-on keep them.
 
 ### Decision: use a tool for checks
 
 The result is known before the scene is written, so the success/failure fork is not needed. The second request happens only when the narrator asks for a check.
 
-### Decision: rewrite Marinara's built-in check instructions
+### Decision: let an add-on declare which systems it handles
 
-Marinara tells the narrator to write its own check tag, which triggers the old roll. The add-on removes those instructions instead of arguing against them.
+Marinara's inventory setting is extended into a set of parameters:
 
-It uses Marinara's existing find-and-replace rules (Regex Scripts). A rule tied to a party member runs on the whole Game Mode prompt just before it is sent, built-in instructions included. The add-on installs a small set of rules that:
+| Parameter | Meaning | This add-on |
+|---|---|---|
+| `inventory` (exists) | The add-on handles items | Not set, Marinara keeps it |
+| `checks` | The add-on handles checks and all story dice | Set |
+| `checks.tool` | The add-on tool the AI calls for a check | The check tool |
+| `checks.instructions` | Text that takes the place of Marinara's dice instructions | How to use the tool, plus this game's skill list |
+| `reputation` | The add-on handles relationships and reputation | Set |
+| `keepOnScreen` | Built-in screen parts that stay visible: map, party bar, widgets, story clocks | All four |
 
-- replace the check-tag instruction with "call the check tool";
-- remove the success/failure fork instructions and examples;
-- change the closing reminder from "a check tag" to "a check tool call".
+If a parameter is not set, Marinara behaves exactly as it does today.
 
-Ordinary number rolls, such as damage, are left alone.
+**Ownership is fixed; only the text varies.** Everything except `checks.instructions` is written in the add-on's own description file (its manifest). The instructions come from the add-on's code each turn, because skills differ by game. If that code fails or is slow, the turn has no check instructions, but the old dice do not come back.
 
-The rules only work in Traits and Ties games. Each rule looks for a marker saved in the game, and without it the rule matches nothing. The same character can therefore be used in ordinary games, which keep the normal dice.
+Only the Experience selected for a game can use these parameters, and only in that game.
 
-This was tested on 2026-12-27 by running Marinara's real instruction and find-and-replace code on a sample prompt. All check-tag and fork instructions were removed when the marker was present, and nothing changed when it was absent or for an unrelated character. It has not been run in a live game.
+**Rejected alternatives:** arguing against Marinara's instructions in the prompt (unreliable), editing the prompt with find-and-replace rules (fragile, and cannot stop a roll), a standalone game mode (rebuilds about nine narrator systems and their screens), and putting the difficulty formula in the engine (every rule change would become an engine change).
 
 ### Flow A: creating a game
 
@@ -97,12 +108,12 @@ This was tested on 2026-12-27 by running Marinara's real instruction and find-an
 3. The add-on makes **one AI request** containing the finished world, characters and persona. The reply lists attributes, skills, relationship types, relationship events and everyone's starting values.
 4. Code checks the reply: names match real characters, every skill points to a real attribute, and values are in range.
 5. The review screen opens. The user edits, regenerates or accepts.
-6. The add-on saves the values, clears the text abilities, strengths and weaknesses, and installs the instruction rules. Start Game becomes available.
+6. The add-on saves the values and clears the text abilities, strengths and weaknesses. Start Game becomes available.
 
 ### Flow B: a turn with a check
 
 1. The user types: "I tell Mira she looks nice, hoping she'll go out with me."
-2. **AI request 1.** The narrator receives the normal prompt, the add-on's rules and skill list, and the check tool. It replies with a tool request: Flirtation, aimed at Mira.
+2. **AI request 1.** The narrator receives the normal prompt with the add-on's check instructions in place of Marinara's, and the check tool. It replies with a tool request: Flirtation, aimed at Mira.
 3. **Add-on code.** It calculates the difficulty, rolls, decides the result and applies the fixed relationship change.
 4. **AI request 2.** The narrator receives the result and writes one scene to match.
 5. The card and the updated relationships appear with the reply.
@@ -140,19 +151,31 @@ The final difficulty is kept between 5 and 20.
 
 ## 6. Backend Changes
 
-All in the new add-on.
+### Marinara Engine
+
+**Before the AI request, when the add-on handles checks:**
+- All dice instructions are left out: the check tag, "never skip a check", other dice notations, the success/failure fork, number rolls, and the closing reminder about check tags.
+- The add-on's check instructions go in the same place.
+- The built-in `roll_dice` tool is not offered, even if the user has turned tools on.
+
+**After the reply, when the add-on handles checks:** any leftover check, dice or fork tag is removed without rolling. If the AI wrote a success/failure fork, the reply is treated as failed and the user is offered a retry, because there is no result to choose between the two halves.
+
+**When the add-on handles reputation:** the reputation instruction is left out, a leftover reputation tag changes nothing, and world creation is not asked to design a Bonds widget. Other widgets are still created.
+
+This applies to every way a game turn can start: the opening, normal messages, retry, regenerate, choices, item use, timed prompts and the end of a fight. The prompt preview shows the same text that is sent.
+
+### Add-on
 
 - **World values request.** Uses Marinara's existing generation request for Experiences. That request has a size limit, so character text is shortened evenly to fit. An invalid reply is retried once, then shown as an error with a Retry button.
 - **Check tool.** Takes the skill, who attempts it (the player by default), the target if any, and easy/normal/hard if nobody opposes it. An unknown skill or character returns an error listing the valid names, so the narrator can correct itself.
 - **Repeated requests.** If the narrator asks for the same check twice while writing one reply, it gets the same result, so it cannot re-roll until it succeeds.
-- **Narrator instructions.** Added every turn: when a check is needed, how to use the tool, the skill and event lists, and current relationships for the people present. The AI is told the result, not the calculation.
-- **Instruction rules.** Created when the first game is set up and extended with each new game's party members. They appear in the user's Regex Scripts list under a clear name, because that is where Marinara keeps them. The add-on checks them each time a game opens and restores any that are missing, switched off or changed.
+- **Narrator instructions.** Supplied every turn: when a check is needed, how to use the tool, the skill and event lists, and current relationships for the people present. The AI is told the result, not the calculation.
 - **Relationship changes.** Each skill has fixed success and failure effects, and each event a fixed effect. Each effect changes one value by 1 or 2.
 - **Other chats.** Marinara offers add-on tools in every chat while the add-on is installed. In any chat that is not a Traits and Ties game, the tool changes nothing and replies that it is not available.
 
 ## 7. UI and User Experience Changes
 
-**Setup wizard.** Traits and Ties appears in the Experiences section. Selecting it turns off the generated widgets, which include Bonds.
+**Setup wizard.** Traits and Ties appears in the Experiences section. Generated widgets still work, without Bonds.
 
 **Review screen (before Start Game).**
 - A table of attributes for the player and each party member, all editable.
@@ -161,8 +184,10 @@ All in the new add-on.
 - Regenerate and Accept buttons, plus loading and error states.
 
 **During play.**
+- **Existing screen.** The map, party bar, widgets and story clocks stay where they are. The add-on's panel is placed so it does not cover them.
+- **Player dice.** Marinara's own dice button is hidden in these games, because the add-on rolls. Its backup roll for unresolved checks is also switched off.
 - **Check card.** A short line with the reply, such as "Flirtation on Mira: 15 vs 11, success". Clicking it shows each part of the difficulty, the roll, the bonus and any relationship change.
-- **Characters and relationships panel.** Portraits, attributes and relationship values, with the latest change marked.
+- **Characters and relationships panel.** Opened from a button. It shows attributes and relationship values, with the latest change marked.
 - **History.** Earlier checks can be opened again, for as long as Marinara keeps the saved state (the latest 100 saved replies).
 
 **Editing during play.** Values can be changed in the panel. Edits apply from the next check.
@@ -181,21 +206,24 @@ All in the new add-on.
 - **New characters met during play** start with average attributes and neutral relationships at their first check. The user can edit them. This avoids an extra AI request.
 - **Session end.** Marinara rewrites character cards at the end of a session, which can bring back the text abilities. The add-on clears them again.
 
-There is no database change and no migration. The add-on is available only for new games.
+The per-game data above belongs to the add-on. The engine stores nothing new. There is no database change and no migration. The add-on is available only for new games.
 
 ## 9. Interfaces and Integrations
 
-The add-on uses these existing Marinara features: Experience setup and start preparation, Experience generation, Experience saved state, add-on tools, add-on narrator instructions, narrator tags, and Regex Scripts. It needs permission to read and write chats, add narrator instructions, provide tools and draw UI.
+The add-on uses these existing Marinara features: Experience setup and start preparation, Experience generation, Experience saved state, add-on tools, add-on narrator instructions, and narrator tags. It needs permission to read and write chats, add narrator instructions, provide tools and draw UI.
 
-It is published through the existing fork catalogue.
+The new parameters are a new version of Marinara's add-on interface. The add-on requires that version, so it cannot be installed on a Marinara without them.
+
+The add-on is published through the existing fork catalogue. The engine change is written so it can be offered to Marinara's developers. Offering it is a separate decision for the user.
 
 ## 10. Error and Edge-Case Behaviour
 
 | Situation | Behaviour |
 |---|---|
 | The AI connection does not support tools | Shown on the review screen. Start Game stays blocked until a suitable connection is chosen. |
-| The narrator writes the old check tag anyway | Unlikely, because it is no longer told about it. Marinara would still roll it, so the add-on detects it, says the roll did not use this game's rules, and offers to regenerate the reply. |
-| The game has no party members | Not supported, because the instruction rules need one. The review screen says so. |
+| The narrator writes an old check or dice tag anyway | Marinara removes it and does not roll. |
+| The add-on's code fails or is slow during a turn | No check is available that turn. The old dice do not come back. |
+| The add-on is uninstalled | Marinara handles the game normally again, including its own dice. |
 | The narrator describes an uncertain action without a check | Nothing is rolled. This is an AI judgement error. |
 | The narrator forgets a relationship tag | Relationships do not change. The user can edit the value. |
 | The game screen is closed while a reply with a relationship tag is being written | That tag is lost. The user can edit the value. |
@@ -205,17 +233,18 @@ It is published through the existing fork catalogue.
 
 ## 11. Risks
 
-1. **A Marinara update could reword the built-in instructions,** and the rules would then stop matching. An automated test compares the rules with Marinara's real instructions and must pass before each Marinara update is adopted.
-2. **The narrator may ask for too many or too few checks.** This is also adjusted through the wording.
+1. **The engine change must be carried through Marinara updates.** It touches the narrator instructions, reply handling and game screen, which change often. It is kept small, and automated tests cover each parameter.
+2. **The narrator may ask for too many or too few checks.** This is adjusted through the add-on's wording.
 3. **A turn with a check costs more.** The second request sends the story again, so input roughly doubles for that turn.
 
 ## 12. Delivery
 
-The add-on is built and delivered as one change. There is no separate prototype and no test of the AI model.
+One change request covers both repositories. The engine change is built first, then the add-on on top of it, and they are delivered together. There is no separate prototype and no test of the AI model.
 
 ## 13. Validation Considerations
 
-- **Automated:** no check-tag or fork instruction left in the full prompt sent by a Traits and Ties game, and ordinary games' prompts unchanged; difficulty and result calculations, value limits, validation of the AI's generated values, repeated checks, regenerating and switching replies, branches, checkpoints, and other chats being left alone.
+- **Automated, engine:** no built-in dice or reputation instruction in the prompt when the add-on handles them, for every way a turn can start; leftover tags removed with no roll; the add-on failing does not restore the old dice; each screen part kept or hidden as declared; and with nothing declared, prompts and behaviour identical to today, including for PixelForge.
+- **Automated, add-on:** difficulty and result calculations, value limits, validation of the AI's generated values, repeated checks, regenerating and switching replies, branches, checkpoints, and other chats being left alone.
 - **Integration:** the tool running through Marinara's real tool loop with a scripted AI reply.
 - **Manual (user):** one new game from setup through several turns, a regenerated reply and a session end.
 
@@ -225,10 +254,11 @@ None that block the design. The numbers in the rules (starting difficulty, easy/
 
 ## 15. Design Summary
 
-- One new Experience add-on, with no engine changes.
+- One new Experience add-on, plus a small general engine change.
+- The engine only needs to know that an add-on handles checks and reputation. All rules stay in the add-on.
 - One extra AI request when the game is created, and normally one more on turns that need a check.
 - The AI chooses the skill and target. Code decides difficulty, roll, result and relationship changes.
-- Marinara's own check instructions are removed from these games' prompts, so the old roll is not requested.
+- Marinara's dice instructions are never sent in these games, and its story dice cannot roll.
 - Every calculation is visible to the player.
-- The map button, story clocks and other widgets are not available in these games in this version.
+- The map, party bar, widgets and story clocks stay.
 - Built as one change, with no prototype stage.
