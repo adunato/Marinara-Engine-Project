@@ -8,15 +8,16 @@ Creating a game asks the model for a short profile of each character, stored wit
 
 ## Canonical change
 
-- Marinara-Engine `498f841dc2` (superseded wording) and `0a3807a912` (final wording) on `change/CR081-game-setup-card-fidelity` (published), merged into local `main` as `308a2efb6c` and `64b1072997`. Remote `origin/main` stays parked.
+- Marinara-Engine `498f841dc2` and `0a3807a912` (superseded wording) and `4d3d8b28db` (final wording) on `change/CR081-game-setup-card-fidelity` (published), merged into local `main` as `308a2efb6c`, `64b1072997` and `593a5e899c`. Remote `origin/main` stays parked.
 
 ## Behavior to retain
 
 In `buildSetupPrompt`, `packages/server/src/services/game/gm-prompts.ts`:
 
 - Every profile field stays and complements the card: it says what is new in this story (role, advantages, problems, goals) and never repeats or changes the card's personality, speech, background or looks.
-- Strengths and weaknesses are advantages and problems of the character's position, not traits.
-- Voice is how they address others here and the terms their role uses, not their tone or manner.
+- Strengths are advantages of the character's position; weaknesses are what makes this story harder for them. Neither describes personality.
+- Voice is only what they call the player and others in this story, not how they talk.
+- The wording stays generic, with no setting-specific examples.
 - Temptation is an offer or shortcut in the story, not a flaw.
 
 Fields, structure and parsing are unchanged. The prompts for recruiting or regenerating a character and for ending a session are unchanged. Existing games keep their saved profiles.
