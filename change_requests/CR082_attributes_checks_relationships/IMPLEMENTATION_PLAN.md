@@ -1,6 +1,6 @@
 # Implementation Plan: CR082 Attributes, checks and relationships
 
-**Status:** Built, reviewed and pushed on 2026-12-27; awaiting the user's validation. Not merged. Differences from this plan are marked *(build)* in the HLD. The user approved the [HLD](HLD.md) and the build on 2026-12-27.
+**Status:** Built, reviewed and pushed on 2026-12-27; merged into each fork `main` the same day at the user's request; validation in play is pending. Differences from this plan are marked *(build)* in the HLD. The user approved the [HLD](HLD.md) and the build on 2026-12-27.
 **Branch:** `change/CR082-attributes-checks-relationships` in both repositories, from each fork `main`.
 
 ## 1. Summary
