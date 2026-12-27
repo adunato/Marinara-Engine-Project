@@ -1,6 +1,6 @@
 # Implementation Plan: CR082 Attributes, checks and relationships
 
-**Status:** In progress. The user approved the [HLD](HLD.md) and the build on 2026-12-27.
+**Status:** Built, reviewed and pushed on 2026-12-27; awaiting the user's validation. Not merged. Differences from this plan are marked *(build)* in the HLD. The user approved the [HLD](HLD.md) and the build on 2026-12-27.
 **Branch:** `change/CR082-attributes-checks-relationships` in both repositories, from each fork `main`.
 
 ## 1. Summary
@@ -16,7 +16,7 @@ The engine change comes first because the add-on depends on it. The add-on keeps
 
 ## 3. Engine work
 
-1. **Manifest** (`capability-package.schema.ts`): `contributions.gameSurface.provides` with `checks.tool`, `reputation` and `keepOnScreen`; new interface version; validation that a named tool comes with the `tools` permission.
+1. **Manifest** (`capability-package.schema.ts`): `contributions.gameSurface.provides` with `checks.tool` and `reputation`, and `keepOnScreen` beside it; new interface version; validation that a named tool comes with the `tools` permission.
 2. **Ownership** (new server module): read the game's selected Experience from the installed list. An installed add-on keeps ownership even if its code fails. Shared rooms and other games own nothing.
 3. **Prompt** (`gm-prompts.ts`, `party-prompts.ts`): leave out dice and reputation text; insert the add-on's instructions and current values.
 4. **Turn** (`generate.routes.ts`): withhold `roll_dice`; skip Marinara's dice passes; remove leftover tags; refuse a reply that contains a success/failure fork; save check results on the reply.

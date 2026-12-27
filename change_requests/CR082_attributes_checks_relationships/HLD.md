@@ -1,6 +1,6 @@
 # High-Level Design: CR082 Attributes, checks and relationships for Game Mode
 
-**Status:** Approved by the user 2026-12-27, including the Marinara Engine change. Details marked *(planning)* were settled while writing the implementation plan.
+**Status:** Approved by the user 2026-12-27, including the Marinara Engine change. Details marked *(planning)* were settled while writing the implementation plan, and *(build)* while building.
 **Repositories:** Marinara-Agents fork (new add-on) and Marinara Engine fork (general settings the add-on uses)
 **Working name:** Traits and Ties (package id `traits-and-ties`)
 
@@ -91,7 +91,7 @@ Marinara's inventory setting is extended into a set of parameters:
 | `checks.tool` | The add-on tool the AI calls for a check | The check tool |
 | `checks.instructions` | Text that takes the place of Marinara's dice instructions | How to use the tool, plus this game's skill list |
 | `reputation` | The add-on handles relationships and reputation | Set |
-| `keepOnScreen` | Built-in screen parts that stay visible: map, party bar, widgets, story clocks | All four |
+| `keepOnScreen` | Built-in screen parts that stay visible: map, party bar, widgets, story clocks. Declared beside the ownership settings, not inside them *(build)* | All four |
 
 If a parameter is not set, Marinara behaves exactly as it does today.
 
@@ -160,7 +160,7 @@ The final difficulty is kept between 5 and 20.
 
 **After the reply, when the add-on handles checks:** any leftover check, dice or fork tag is removed without rolling. If the AI wrote a success/failure fork, the reply is treated as failed and the user is offered a retry, because there is no result to choose between the two halves.
 
-**When the add-on handles reputation:** the reputation instruction is left out, a leftover reputation tag changes nothing, and world creation is not asked to design a Bonds widget. Other widgets are still created.
+**When the add-on handles reputation:** the reputation instruction is left out, also from scene analysis *(build)*, a leftover reputation tag changes nothing, and world creation is not asked to design a Bonds widget. Other widgets are still created.
 
 This applies to every way a game turn can start: the opening, normal messages, retry, regenerate, choices, item use, timed prompts and the end of a fight. 
 
@@ -169,10 +169,10 @@ This applies to every way a game turn can start: the opening, normal messages, r
 - **World values request.** Uses Marinara's existing generation request for Experiences. That request has a size limit, so character text is shortened evenly to fit. An invalid reply is retried once, then shown as an error with a Retry button.
 - **Check tool.** Takes the skill, who attempts it (the player by default), the target if any, and easy/normal/hard if nobody opposes it. An unknown skill or character returns an error listing the valid names, so the narrator can correct itself.
 - **Which reply a check belongs to** *(planning)*. Marinara tells the tool which reply is being written, so a regenerated reply starts from the right values.
-- **Repeated requests.** If the narrator asks for the same check twice while writing one reply, it gets the same result, so it cannot re-roll until it succeeds.
+- **Repeated requests.** If the narrator asks for the same check twice while writing one reply, it gets the same result, so it cannot re-roll until it succeeds. A retry after a failed attempt keeps the die, but only the checks the retry asks for count *(build)*.
 - **Narrator instructions.** Supplied every turn: when a check is needed, how to use the tool, the skill and event lists, and current relationships for the people present. The AI is told the result, not the calculation.
 - **Relationship changes.** Each skill has fixed success and failure effects, and each event a fixed effect. Each effect changes one value by 1 or 2.
-- **Other chats.** Marinara offers add-on tools in every chat while the add-on is installed. In any chat that is not a Traits and Ties game, the tool changes nothing and replies that it is not available.
+- **Other chats** *(build)*. Marinara normally offers add-on tools in every chat while the add-on is installed. A tool declared under `checks` is the exception: the engine offers it only in that add-on's own games. If it is called elsewhere anyway, it changes nothing and replies that it is not available.
 
 ## 7. UI and User Experience Changes
 
@@ -204,8 +204,10 @@ This applies to every way a game turn can start: the opening, normal messages, r
 - **Current values are calculated, not stored** *(planning)*. They are the starting values, plus the effects saved on each reply shown in the chat, plus the user's edits. Regenerating, switching versions, branching and checkpoints therefore cannot leave the numbers out of step with the story. Marinara saves each check's result on its reply, which is one more small general addition.
 - **Relationships have a direction.** Mira's feelings about the player are separate from the player's feelings about Mira. The add-on stores how each character feels about the player and how party members feel about each other. It does not store the player's own feelings.
 - **Regenerating a reply** starts from the values before that reply and rolls again, so changes never add up twice.
-- **Switching between versions of a reply, branching or restoring a checkpoint** restores the values saved with the reply on screen.
-- **New characters met during play** start with average attributes and neutral relationships at their first check. The user can edit them. This avoids an extra AI request.
+- **Switching between versions of a reply, branching or restoring a checkpoint** restores the values saved with the reply on screen. A restored checkpoint uses the values at the time it was saved, which Marinara records on the restore marker *(build)*.
+- **The user's own edits** stay when the reply they were made on is deleted *(build)*.
+- **New characters met during play** start with average attributes and neutral relationships at their first check. The user can edit them. This avoids an extra AI request. The narrator must say that the person is new *(build)*; otherwise a misspelt name returns an error with the valid names instead of creating a stranger.
+- **New session** *(build)*. Marinara starts each session as a new chat. The add-on moves the last session's final values into it before Start Game, with no AI request.
 - **Session end.** Marinara rewrites character cards at the end of a session, which can bring back the text abilities. The add-on clears them again.
 
 The per-game data above belongs to the add-on. The engine's only new record is the check result on each reply. There is no database change and no migration. The add-on is available only for new games.
@@ -222,7 +224,8 @@ The add-on is published through the existing fork catalogue. The engine change i
 
 | Situation | Behaviour |
 |---|---|
-| The AI connection does not support tools | Shown on the review screen. Start Game stays blocked until a suitable connection is chosen. |
+| A separate connection asks for the checks | Marinara asks it before every reply and gives it one try. Continuing a reply cannot ask for a check. Stated in the README. |
+| The AI connection does not support tools | Shown on the review screen, with a list of connections that do. Start Game stays blocked until a suitable connection is chosen. |
 | The narrator writes an old check or dice tag anyway | Marinara removes it and does not roll. |
 | The add-on's code fails or is slow during a turn | No check is available that turn. The old dice do not come back. |
 | The add-on is uninstalled | Marinara handles the game normally again, including its own dice. |
