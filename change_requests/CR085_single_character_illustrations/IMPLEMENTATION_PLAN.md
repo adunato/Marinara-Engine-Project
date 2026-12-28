@@ -1,6 +1,6 @@
 # Implementation Plan: CR085 Single-character illustrations
 
-**Status:** Ready. Not started. See the [HLD](HLD.md).
+**Status:** Implemented. See the [HLD](HLD.md).
 **Branch:** `change/CR085-single-character-illustrations`, from fork `main` (`5a1f29b166` when written), in a dedicated worktree.
 
 ## 1. Prerequisites
@@ -13,7 +13,7 @@
 - `/game/generate-assets/preview` and `/game/generate-assets` in `game.routes.ts` contain near-identical illustration code. The rule must live in one shared function used by both.
 - `mergeSummarizedIllustration` ignores an empty character list and keeps the old names, so "nobody" cannot be expressed today.
 - After a prompt review the client sends the resolved prompt and characters back without the narration. The server must recognise that the choice is already made, and must not choose again.
-- `sceneWrapCharacterNames` in `GameSurface.tsx` puts the persona, or "Player", first.
+- `sceneWrapCharacterNames` in `GameSurface.tsx` puts the persona, or "Player", first. The scene analysis prompt does not use that list; it only reached a model through the Illustrate button's request.
 - `resolveSceneIllustrationReferenceImageLimit` returns 1 for some services, and the map picture is currently given that place.
 - `collectIllustrationCharacterAssets` and `generateSceneIllustration` are also used by Storyboards. Their default behaviour must not change.
 

@@ -1,6 +1,6 @@
 # High-Level Design: CR085 Single-character illustrations in Game Mode
 
-**Status:** Design agreed with the user on 2026-12-28. Not implemented.
+**Status:** Design agreed with the user on 2026-12-28. Implemented and merged into local fork `main`; see the [replay contract](REPLAY_CONTRACT.md).
 **Repository:** Marinara Engine fork
 
 ## 1. Summary
@@ -11,7 +11,7 @@ A Game Mode illustration shows either one character, drawn from their own refere
 
 An illustration is a picture of a dramatic moment that temporarily replaces the background. Today:
 
-1. The Scene effects model reads the finished turn, decides whether it deserves a picture, and lists every visible named character. The persona's name comes first in the names it is given.
+1. The Scene effects model reads the finished turn, decides whether it deserves a picture, and lists every visible named character. It can include the persona, because it is not told who the persona is.
 2. A text model rewrites the request from the full turn. It is told to preserve every visually important named character, up to six.
 3. The engine attaches the reference pictures it can find. A character without one is still drawn, from text alone.
 4. The current location's map picture is placed before character pictures. On an image service that accepts one reference, the character's picture is dropped.
