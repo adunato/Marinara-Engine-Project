@@ -17,7 +17,7 @@ CR027 let the user inspect every model request in Arize Phoenix. It was parked w
 - Attachment bodies, connection headers and API keys stay out of traces. Prompts and replies are in them.
 - Phoenix being unavailable never breaks a request.
 - The tracing wrapper sits directly around the real provider and hands it the connection's custom headers. Dropping that hand-over silently breaks connections that use them.
-- The Phoenix container listens on `127.0.0.1` only, because it has no login.
+- The Phoenix container publishes its ports on all network interfaces, by the user's choice on 2027-01-01, so their existing container is reused (`178aa6005f`, merged as `2c8cbd256a`). It has no login.
 
 ## Not included
 
