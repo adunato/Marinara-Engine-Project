@@ -1,6 +1,6 @@
 # CR090: Phoenix tracing on v2.5.3
 
-Status: Implemented on its branch. Not merged into local fork `main` yet.
+Status: Implemented and merged into local fork `main`. Approved by the user on 2027-01-01.
 
 ## Problem
 
@@ -8,7 +8,7 @@ CR027 let the user inspect every model request in Arize Phoenix. It was parked w
 
 ## Canonical change
 
-`ab55895587` on `change/CR090-phoenix-llm-tracing` (published), based on `main` `fb7a35e30b`. Replays CR027 `35897b4c0e`; replay this commit instead of CR027's.
+`ab55895587` on `change/CR090-phoenix-llm-tracing` (published), based on `main` `fb7a35e30b`, merged into local `main` as `ef55be1922`. Remote `origin/main` stays parked. Replays CR027 `35897b4c0e`; replay this commit instead of CR027's.
 
 ## Behavior to retain
 
