@@ -6,16 +6,29 @@ This file is a thin maintainer note for Codex. The application repository lives 
 
 - Run app development commands from `Marinara-Engine/`.
 - Run `cd Marinara-Engine && pnpm install` only when dependencies are missing or dependency manifests/lockfiles changed. Do not reinstall dependencies as routine validation.
-- Run `cd Marinara-Engine && pnpm check` as the baseline validation for substantive or cross-cutting app changes, not automatically for every trivial edit.
+- Run `cd Marinara-Engine && pnpm check` only for the risky changes listed in Speed and Validation.
 - Keep validation proportional. Use the smallest check that can catch a plausible failure, run it once, and stop. Do not repeat broad checks after a timeout or stack lint, typecheck, build, and E2E when they provide redundant evidence.
 - After application changes are merged or checked out in the primary `Marinara-Engine/` folder for manual validation, run `cd Marinara-Engine && pnpm build` there before starting the app. Build artifacts created in a temporary worktree do not carry into the primary checkout.
 - Never leave a server instance started by Codex running after the task or validation turn. Stop its launcher and child processes, then verify its port is no longer listening before handing work back to the user.
 - Run local tool commands, including Playwright E2E harness commands, from this parent repo.
 - Use the Phoenix MCP to investigate and troubleshoot LLM behavior, including traces, spans, prompts, and evaluations.
 - Use dedicated Codex sub-agents as part of every development workflow, assigning bounded responsibilities and coordinating their findings before handoff.
-- After a behavior-bearing change request is complete, agree with the user whether to generate focused Playwright E2E validation. Skip this discussion for trivial visual/constants-only changes unless the user requests E2E.
+- Write or run Playwright E2E tests only when the user asks for them.
 - Run `pnpm db:push` when server or database changes need schema verification.
 - Run `pnpm version:check` when you touch release metadata, version-bearing files, or README release references.
+
+## Speed and Validation
+
+Set by the user on 2027-01-02, after a small change took 25 minutes, of which 5 were reading and writing code. These rules override the global instructions (including "Finished means verified": lint, tests and build on every commit), the change-request stage skills, and the application repository's own validation guidance.
+
+1. **Test only what changed.** By default run the focused regression for the changed behavior, `pnpm localization:check` when UI text changed, and the build in the primary checkout, which also type-checks the server and client. Run each once. Do not add `pnpm check`, wider regression suites or separate type checks on top.
+2. **Keep heavy checks for risky changes.** `pnpm check` and related regression suites are for changes to stored data or migrations, security, dependencies, releases, upstream alignment, or code many features share. Say which reason applies. Run Playwright E2E only when the user asks for it.
+3. **Keep one ready-to-use worktree.** Reuse `_worktrees/engine-work`, with its dependencies installed, for application changes; create it if it is missing. For each change, confirm it has no uncommitted work, then create the change branch there from `main`. Run `pnpm install` only when the lockfile differs from the last install. After the merge, leave the worktree in place, detached at `main`. If another session is using it, create a temporary worktree instead and remove it afterwards.
+4. **Give a time estimate at the start.** Base it on similar past work, and tell the user as soon as it will be exceeded, with the reason.
+
+If `pnpm` is not on the PATH, use `corepack pnpm`. Do not pipe an install through `tail` without checking its exit code: the pipe hides a failure.
+
+Report what was not checked, so the user knows the remaining risk.
 
 ## Explaining the Application to the User
 
@@ -30,9 +43,9 @@ When the user asks how something works, assume they do not know the codebase, th
 ## Repo-Specific Cautions
 
 - Keep edits non-destructive. Do not revert unrelated work in the tree.
-- Make every application repository change from a dedicated temporary `git worktree` checked out to the target branch inside `Marinara-Engine/`. Treat the primary nested checkout as coordination context only.
+- Make every application repository change from a `git worktree`, normally the reusable one in Speed and Validation, never in the primary checkout. Treat the primary nested checkout as coordination context only.
 - Commit every completed change before handing work back to the user, unless the user explicitly asks to leave changes uncommitted.
-- Remove the temporary worktree after the successful commit and validation, unless the user explicitly asks to keep it.
+- Remove any other temporary worktree after the successful commit and validation, unless the user explicitly asks to keep it.
 - Do not create folders or files outside `Marinara-Engine-Project/` except for temporary sibling `git worktree` checkouts needed for this workflow. If a task appears to require any other external checkout, cache, or generated artifact, stop and ask the user first.
 - Prefer focused patches that keep code, docs, and release metadata aligned in the same change.
 - When preparing a fork PR, make the why explicit in the description so reviewers can see the user problem or rationale, not just the file changes.
@@ -46,7 +59,7 @@ Use this path for an explicitly requested, well-understood change confined to a 
 2. Create the required branch/worktree and minimal CR bookkeeping without turning it into a separate design phase or separate pre-implementation commit.
 3. Make the edit and inspect the focused diff.
 4. Run at most one focused check when it can catch a realistic mistake. A constants-only styling change may need no pre-merge command beyond diff inspection.
-5. Commit, integrate into the requested local branch, update the tracker, and clean up the worktree.
+5. Commit, integrate into the requested local branch, update the tracker, and release the worktree.
 6. Build the primary checkout only when needed to place artifacts there for the user's manual validation.
 
 Target elapsed time is minutes, not tens of minutes. Process is a safety mechanism, not the deliverable.
@@ -119,4 +132,4 @@ Android-specific rule:
 ## Frontend Changes
 
 - **Read `Marinara-Engine/packages/client/.instructions.md` before editing any client code.** It is the authoritative reference for architecture, patterns, conventions, and common-mistake avoidance.
-- For substantive frontend changes, validate with `cd Marinara-Engine && pnpm check` (TypeScript + ESLint). For trivial changes, follow the fast path above.
+- Validate frontend changes as described in Speed and Validation.
